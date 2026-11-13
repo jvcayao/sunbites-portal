@@ -14,12 +14,19 @@ const mockWallet = {
     {
       id: 1,
       type: "deposit",
-      amount: 500,
+      amount: "1500.00",
       meta: null,
       created_at: "2026-06-01T10:00:00Z",
     },
+    {
+      id: 2,
+      type: "withdraw",
+      amount: "-150.00",
+      meta: null,
+      created_at: "2026-06-02T10:00:00Z",
+    },
   ],
-  meta: { current_page: 1, last_page: 1, per_page: 20, total: 1 },
+  meta: { current_page: 1, last_page: 1, per_page: 20, total: 2 },
 };
 
 describe("WalletTab", () => {
@@ -34,7 +41,8 @@ describe("WalletTab", () => {
   it("renders current balance", async () => {
     render(<WalletTab studentId={1} />);
     expect(await screen.findByText("Current Balance")).toBeInTheDocument();
-    expect(await screen.findByText(/\+PHP 500\.00/i)).toBeInTheDocument();
+    expect(await screen.findByText(/\+PHP 1,500\.00/)).toBeInTheDocument();
+    expect(screen.getByText("PHP -150.00")).toBeInTheDocument();
   });
 
   it("selecting Top-up pill calls API with type=deposit", async () => {

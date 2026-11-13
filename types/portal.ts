@@ -82,7 +82,8 @@ export interface ActivityResponse {
 export interface Transaction {
   id: number;
   type: string;
-  amount: number;
+  /** Decimal string from the wallet, e.g. "1500.00" or "-150.00". Convert with Number() before maths or formatting. */
+  amount: string;
   meta: Record<string, unknown> | null;
   created_at: string;
 }

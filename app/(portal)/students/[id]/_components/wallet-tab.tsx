@@ -34,7 +34,8 @@ interface WalletTabProps {
 }
 
 function TransactionRow({ tx }: { tx: Transaction }) {
-  const isCredit = tx.amount >= 0;
+  const amount = Number(tx.amount);
+  const isCredit = amount >= 0;
   return (
     <tr className="border-b border-border last:border-0">
       <td className="px-4 py-3 text-sm text-muted-foreground">
@@ -48,7 +49,7 @@ function TransactionRow({ tx }: { tx: Transaction }) {
         )}
       >
         {isCredit ? "+" : ""}
-        {formatPHP(tx.amount)}
+        {formatPHP(amount)}
       </td>
     </tr>
   );
