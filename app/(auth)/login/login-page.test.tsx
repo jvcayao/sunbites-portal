@@ -5,6 +5,8 @@ import userEvent from "@testing-library/user-event";
 
 import LoginPage from "./page";
 
+import type { ApiError, AuthParent } from "@/types/auth";
+
 const mockPush = jest.fn();
 
 jest.mock("next/navigation", () => ({
@@ -70,7 +72,9 @@ describe("LoginPage (Portal)", () => {
     server.use(
       http.post(`${API}/portal/auth/login`, () =>
         HttpResponse.json(
-          { message: "These credentials do not match our records." },
+          {
+            message: "These credentials do not match our records.",
+          } satisfies ApiError,
           { status: 422 },
         ),
       ),
@@ -102,8 +106,11 @@ describe("LoginPage (Portal)", () => {
             last_name: "S",
             email: "m@s.com",
             phone: null,
+            address: null,
+            profile_photo_url: null,
+            has_subscription_student: false,
           },
-        });
+        } satisfies { token: string; parent: AuthParent });
       }),
     );
 

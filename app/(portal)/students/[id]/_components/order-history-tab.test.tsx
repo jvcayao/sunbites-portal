@@ -4,9 +4,11 @@ import { http, HttpResponse } from "msw";
 import { server } from "@/__tests__/mocks/server";
 import { OrderHistoryTab } from "./order-history-tab";
 
+import type { ActivityResponse } from "@/types/portal";
+
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-const mockActivity = {
+const mockActivity: ActivityResponse = {
   spending_total: 150,
   data: [
     {
@@ -14,7 +16,7 @@ const mockActivity = {
       items: [{ name: "Rice Meal", quantity: 1, price: 80, line_total: 80 }],
       total: 80,
       payment_method: "cash",
-      created_at: "2026-06-01T10:00:00Z",
+      created_at: "2026-06-01T10:00:00.000000Z",
     },
   ],
   meta: { current_page: 1, last_page: 1, per_page: 15, total: 1 },
@@ -81,7 +83,7 @@ describe("OrderHistoryTab", () => {
           ...mockActivity,
           data: [],
           meta: { ...mockActivity.meta, total: 0 },
-        }),
+        } satisfies ActivityResponse),
       ),
     );
 

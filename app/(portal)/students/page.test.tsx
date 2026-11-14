@@ -4,6 +4,7 @@ import { render, screen } from "@/__tests__/test-utils";
 import { http, HttpResponse } from "msw";
 import { server } from "@/__tests__/mocks/server";
 import StudentsPage from "./page";
+import type { StudentDetail } from "@/types/portal";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -18,7 +19,6 @@ const mockAuthState = {
     phone: null,
     address: null,
     profile_photo_url: null,
-    created_at: "2026-01-01T00:00:00.000000Z",
     has_subscription_student: false,
   },
   login: jest.fn(),
@@ -38,13 +38,22 @@ jest.mock("next/navigation", () => ({
   usePathname: () => "/students",
 }));
 
-const studentFixture = {
+const studentFixture: StudentDetail = {
   id: 1,
   student_number: "2024-001",
   full_name: "Juan Dela Cruz",
+  first_name: "Juan",
+  last_name: "Dela Cruz",
   grade_level: "Grade 3",
+  section: "Rizal",
+  birthday: "2016-03-10",
+  notes: "No notes.",
+  qr_code: "SB-2024001",
+  photo_url: "https://sunbites.test/photos/1.jpg",
   branch_name: "Main Branch",
+  allergies: "None known.",
   wallet_balance: 500,
+  credit_balance: 0,
   wallet_alert_threshold: 0,
   enrollment_status: "enrolled",
   student_type: "subscription",
@@ -55,7 +64,9 @@ beforeEach(() => {
   mockUpdateParent.mockClear();
   server.use(
     http.get(`${API}/portal/students`, () =>
-      HttpResponse.json({ data: [studentFixture] }),
+      HttpResponse.json({ data: [studentFixture] } satisfies {
+        data: StudentDetail[];
+      }),
     ),
   );
 });
@@ -77,7 +88,9 @@ describe("StudentsPage", () => {
 
   it("shows empty state when no students are linked", async () => {
     server.use(
-      http.get(`${API}/portal/students`, () => HttpResponse.json({ data: [] })),
+      http.get(`${API}/portal/students`, () =>
+        HttpResponse.json({ data: [] } satisfies { data: StudentDetail[] }),
+      ),
     );
     render(<StudentsPage />);
     expect(
@@ -90,7 +103,7 @@ describe("StudentsPage", () => {
       http.get(`${API}/portal/students`, () =>
         HttpResponse.json({
           data: [{ ...studentFixture, enrollment_status: "unenrolled" }],
-        }),
+        } satisfies { data: StudentDetail[] }),
       ),
     );
     render(<StudentsPage />);

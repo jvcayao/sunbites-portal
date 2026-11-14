@@ -6,6 +6,8 @@ import { server } from "@/__tests__/mocks/server";
 
 import MealPlanPage from "./page";
 
+import type { MealPlanResponse } from "@/types/portal";
+
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -37,7 +39,6 @@ const mockAuthState = {
     phone: null,
     address: null,
     profile_photo_url: null,
-    created_at: "2026-01-01T00:00:00.000000Z",
     has_subscription_student: false,
   },
   login: jest.fn(),
@@ -89,7 +90,7 @@ describe("MealPlanPage — route guard", () => {
           visible_to_parents: true,
           days: [
             {
-              day: 1,
+              day: "1",
               day_label: "Monday",
               ulam: "Adobo",
               vegetables: "Kangkong",
@@ -98,7 +99,7 @@ describe("MealPlanPage — route guard", () => {
               snacks: "Banana Bread",
             },
           ],
-        }),
+        } satisfies MealPlanResponse),
       ),
     );
 

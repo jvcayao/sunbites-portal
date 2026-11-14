@@ -4,9 +4,11 @@ import { http, HttpResponse } from "msw";
 import { server } from "@/__tests__/mocks/server";
 import { WalletTab } from "./wallet-tab";
 
+import type { WalletData } from "@/types/portal";
+
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-const mockWallet = {
+const mockWallet: WalletData = {
   balance: 500,
   credit_balance: 0,
   wallet_alert_threshold: 50,
@@ -16,14 +18,14 @@ const mockWallet = {
       type: "deposit",
       amount: "1500.00",
       meta: null,
-      created_at: "2026-06-01T10:00:00Z",
+      created_at: "2026-06-01T10:00:00.000000Z",
     },
     {
       id: 2,
       type: "withdraw",
       amount: "-150.00",
       meta: null,
-      created_at: "2026-06-02T10:00:00Z",
+      created_at: "2026-06-02T10:00:00.000000Z",
     },
   ],
   meta: { current_page: 1, last_page: 1, per_page: 20, total: 2 },
@@ -69,7 +71,10 @@ describe("WalletTab", () => {
     server.use(
       http.get(`${API}/portal/students/1/wallet`, ({ request }) => {
         capturedUrl = request.url;
-        return HttpResponse.json({ ...mockWallet, data: [] });
+        return HttpResponse.json({
+          ...mockWallet,
+          data: [],
+        } satisfies WalletData);
       }),
     );
 
@@ -88,7 +93,10 @@ describe("WalletTab — outstanding credit (spec 14)", () => {
   function serveWallet(creditBalance: number) {
     server.use(
       http.get(`${API}/portal/students/1/wallet`, () =>
-        HttpResponse.json({ ...mockWallet, credit_balance: creditBalance }),
+        HttpResponse.json({
+          ...mockWallet,
+          credit_balance: creditBalance,
+        } satisfies WalletData),
       ),
     );
   }

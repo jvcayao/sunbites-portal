@@ -7,6 +7,11 @@ import { server } from "@/__tests__/mocks/server";
 
 import NotificationsPage from "./page";
 
+import type {
+  NotificationListResponse,
+  ParentNotification,
+} from "@/types/notification";
+
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -35,7 +40,14 @@ jest.mock("@/lib/store/auth", () => ({
 // Fixtures
 // ---------------------------------------------------------------------------
 
-const paymentReminderFixture = {
+// Microsecond precision, matching the backend's response format (string:iso8601_micro).
+function microsecondsAgo(minutes: number): string {
+  return new Date(Date.now() - minutes * 60 * 1000)
+    .toISOString()
+    .replace("Z", "000Z");
+}
+
+const paymentReminderFixture: ParentNotification = {
   id: "notif-1",
   type: "App\\Notifications\\PaymentReminderNotification",
   data: {
@@ -47,10 +59,10 @@ const paymentReminderFixture = {
     note: "If you have already paid, please disregard this notification.",
   },
   read_at: null,
-  created_at: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+  created_at: microsecondsAgo(5),
 };
 
-const announcementFixture = {
+const announcementFixture: ParentNotification = {
   id: "notif-2",
   type: "App\\Notifications\\AnnouncementNotification",
   data: {
@@ -58,10 +70,10 @@ const announcementFixture = {
     title: "Canteen closure notice",
     message: "The canteen will be closed on Friday due to maintenance.",
     sender_name: "Maria Santos",
-    sent_at: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
+    sent_at: microsecondsAgo(10),
   },
   read_at: null,
-  created_at: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
+  created_at: microsecondsAgo(10),
 };
 
 // ---------------------------------------------------------------------------
@@ -69,7 +81,7 @@ const announcementFixture = {
 // ---------------------------------------------------------------------------
 
 function setupHandlers(
-  notifications: unknown[],
+  notifications: ParentNotification[],
   unreadCount = notifications.length,
 ) {
   server.use(
@@ -82,13 +94,15 @@ function setupHandlers(
           per_page: 20,
           total: notifications.length,
         },
-      }),
+      } satisfies NotificationListResponse),
     ),
     http.get(`${API}/portal/notifications/unread-count`, () =>
-      HttpResponse.json({ count: unreadCount }),
+      HttpResponse.json({ count: unreadCount } satisfies { count: number }),
     ),
     http.patch(`${API}/portal/notifications/:id/read`, () =>
-      HttpResponse.json({ message: "Marked as read." }),
+      HttpResponse.json({
+        message: "Marked as read.",
+      } satisfies { message: string }),
     ),
   );
 }

@@ -1,5 +1,9 @@
 import { http, HttpResponse } from "msw";
 
+import type { AuthParent } from "@/types/auth";
+import type { PaymentHistoryEntry } from "@/types/notification";
+import type { SpendingSummary } from "@/types/portal";
+
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export const handlers = [
@@ -14,9 +18,9 @@ export const handlers = [
         phone: null,
         address: null,
         profile_photo_url: null,
-        created_at: "2026-01-01T00:00:00.000000Z",
+        has_subscription_student: false,
       },
-    }),
+    } satisfies { token: string; parent: AuthParent }),
   ),
 
   http.post(
@@ -68,7 +72,7 @@ export const handlers = [
           paid_at: "2026-06-05T10:00:00Z",
         },
       ],
-    }),
+    } satisfies { data: PaymentHistoryEntry[] }),
   ),
 
   http.get(`${API}/portal/students/:id/spending-summary`, () =>
@@ -89,6 +93,6 @@ export const handlers = [
       ytd_total: 5950,
       this_month_total: 1250,
       last_month_total: 1050,
-    }),
+    } satisfies SpendingSummary),
   ),
 ];

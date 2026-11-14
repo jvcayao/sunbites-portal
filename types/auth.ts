@@ -6,7 +6,6 @@ export interface AuthParent {
   phone: string | null;
   address: string | null;
   profile_photo_url: string | null;
-  created_at: string;
   has_subscription_student: boolean;
 }
 

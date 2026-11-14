@@ -1,1 +1,44 @@
-[]
+[
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.due_date",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  },
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.note",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  },
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.school_month",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  },
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.school_year",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  },
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.students",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  },
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.total_amount",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  }
+]
