@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { studentsApi } from "@/lib/api/portal";
-import type { StudentSummary } from "@/types/portal";
+import type { DashboardData } from "@/types/portal";
 
 const MONTH_LABELS: Record<string, string> = {
   june: "Jun",
@@ -30,7 +30,7 @@ function isCurrentSchoolMonth(schoolMonth: string, year: number): boolean {
 }
 
 interface Props {
-  student: StudentSummary;
+  student: DashboardData["students"][number];
   color: string;
 }
 

@@ -11,7 +11,7 @@ import { formatPHP } from "@/lib/format";
 
 import { SpendingInsights } from "./_components/spending-insights";
 
-import type { StudentSummary } from "@/types/portal";
+import type { DashboardData } from "@/types/portal";
 
 function StudentCardSkeleton() {
   return (
@@ -29,7 +29,11 @@ function StudentCardSkeleton() {
   );
 }
 
-function StudentCard({ student }: { student: StudentSummary }) {
+function StudentCard({
+  student,
+}: {
+  student: DashboardData["students"][number];
+}) {
   const isSubscription = student.student_type === "subscription";
 
   return (

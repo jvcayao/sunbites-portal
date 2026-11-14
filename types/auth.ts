@@ -10,7 +10,8 @@ export interface AuthParent {
 }
 
 export interface ApiError {
-  message: string;
-  error?: string;
+  /** Some 422s send only `errors`, e.g. public pre-registration and change-password. */
+  message?: string;
+  error?: "account_not_activated" | "account_disabled";
   errors?: Record<string, string[]>;
 }

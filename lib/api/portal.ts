@@ -181,7 +181,11 @@ export const feedbackApi = {
     category: string;
     rating: number;
     message: string;
-  }) => apiClient.post<FeedbackItem>("/portal/feedback", payload),
+  }) =>
+    apiClient.post<Omit<FeedbackItem, "admin_reply" | "replied_at">>(
+      "/portal/feedback",
+      payload,
+    ),
 };
 
 // --- Auth (additional endpoints not in auth.ts) ---

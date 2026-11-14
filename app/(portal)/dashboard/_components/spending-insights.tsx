@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { studentsApi } from "@/lib/api/portal";
-import type { StudentSummary } from "@/types/portal";
+import type { DashboardData } from "@/types/portal";
 import { StudentSwitcher, STUDENT_COLORS } from "./student-switcher";
 import { SpendingStatCells } from "./spending-stat-cells";
 import { MonthlyTrendChart } from "./monthly-trend-chart";
@@ -12,7 +12,7 @@ import { PaymentMethodSplit } from "./payment-method-split";
 import { PaymentHistoryTimeline } from "./payment-history-timeline";
 
 interface Props {
-  students: StudentSummary[];
+  students: DashboardData["students"];
 }
 
 export function SpendingInsights({ students }: Props) {

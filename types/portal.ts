@@ -45,12 +45,23 @@ export interface RecentOrder {
   id: number;
   student_full_name: string;
   total: number;
-  payment_method: "wallet" | "cash";
+  payment_method: "cash" | "gcash" | "wallet" | "subscription";
   created_at: string;
 }
 
 export interface DashboardData {
-  students: StudentSummary[];
+  students: Omit<
+    StudentSummary,
+    | "first_name"
+    | "last_name"
+    | "section"
+    | "birthday"
+    | "notes"
+    | "qr_code"
+    | "photo_url"
+    | "allergies"
+    | "subscription_monthly_status"
+  >[];
   recent_orders: RecentOrder[];
 }
 
