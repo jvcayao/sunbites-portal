@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server } from "@/__tests__/mocks/server";
+import { expectRenderFixture } from "@/__tests__/render-fixture";
 import { OrderHistoryTab } from "./order-history-tab";
 
 import type { ActivityResponse } from "@/types/portal";
@@ -35,6 +36,7 @@ describe("OrderHistoryTab", () => {
     render(<OrderHistoryTab studentId={1} />);
     expect(await screen.findByText("Rice Meal x1")).toBeInTheDocument();
     expect(screen.getByText(/PHP 150\.00/i)).toBeInTheDocument();
+    expectRenderFixture("loaded");
   });
 
   it("selecting Cash pill calls API with payment_method=cash", async () => {
@@ -90,5 +92,23 @@ describe("OrderHistoryTab", () => {
     render(<OrderHistoryTab studentId={1} />);
 
     expect(await screen.findByText(/No orders match/i)).toBeInTheDocument();
+    expectRenderFixture("empty");
+  });
+
+  it("shows an error message when the order history fails to load", async () => {
+    server.use(
+      http.get(`${API}/portal/students/1/activity`, () =>
+        HttpResponse.json({ message: "Server error" }, { status: 500 }),
+      ),
+    );
+
+    render(<OrderHistoryTab studentId={1} />);
+
+    expect(
+      await screen.findByText(
+        "Failed to load order history. Please try again.",
+      ),
+    ).toBeInTheDocument();
+    expectRenderFixture("failed");
   });
 });
