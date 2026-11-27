@@ -3,6 +3,7 @@
 import { render, screen } from "@/__tests__/test-utils";
 import { http, HttpResponse } from "msw";
 import { server } from "@/__tests__/mocks/server";
+import { expectRenderFixture } from "@/__tests__/render-fixture";
 import StudentsPage from "./page";
 import type { StudentDetail } from "@/types/portal";
 
@@ -76,6 +77,7 @@ describe("StudentsPage", () => {
     render(<StudentsPage />);
     expect(await screen.findByText("Juan Dela Cruz")).toBeInTheDocument();
     expect(screen.getByText("Grade 3 · Main Branch")).toBeInTheDocument();
+    expectRenderFixture("loaded");
   });
 
   it("calls updateParent when subscription flag does not match live data", async () => {
@@ -96,6 +98,22 @@ describe("StudentsPage", () => {
     expect(
       await screen.findByText("No students linked to your account."),
     ).toBeInTheDocument();
+    expectRenderFixture("empty");
+  });
+
+  it("shows an error message when students fail to load", async () => {
+    server.use(
+      http.get(`${API}/portal/students`, () =>
+        HttpResponse.json({ message: "Server error" }, { status: 500 }),
+      ),
+    );
+    render(<StudentsPage />);
+    expect(
+      await screen.findByText(
+        "Failed to load students. Please refresh the page.",
+      ),
+    ).toBeInTheDocument();
+    expectRenderFixture("failed");
   });
 
   it("shows an unenrolled student instead of crashing", async () => {
@@ -109,5 +127,6 @@ describe("StudentsPage", () => {
     render(<StudentsPage />);
     expect(await screen.findByText("Juan Dela Cruz")).toBeInTheDocument();
     expect(screen.getByText("Unenrolled")).toBeInTheDocument();
+    expectRenderFixture("unenrolled-loaded");
   });
 });
