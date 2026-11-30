@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { NotificationItem } from "@/components/notification-item";
 import { notificationApi } from "@/lib/api/notifications";
-import { groupByDate } from "@/components/notification-bell";
+import { groupByDate } from "@/lib/relative-time";
 
 import type {
   NotificationListResponse,
