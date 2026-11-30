@@ -13,10 +13,18 @@ jest.mock("next/navigation", () => ({
 
 const mockAuthState: { token: string | null } = { token: null };
 
-jest.mock("@/lib/store/auth", () => ({
-  useAuthStore: (selector: (state: { token: string | null }) => unknown) =>
-    selector(mockAuthState),
-}));
+jest.mock("@/lib/store/auth", () => {
+  const actual = jest.requireActual(
+    "@/lib/store/auth",
+  ) as typeof import("@/lib/store/auth");
+  return {
+    useAuthStore: Object.assign(
+      (selector: (state: { token: string | null }) => unknown) =>
+        selector(mockAuthState),
+      { persist: actual.useAuthStore.persist },
+    ),
+  };
+});
 
 // Isolates this layout's redirect-gating logic: EchoProvider and PortalLayout
 // are each characterized in their own dedicated test file.
