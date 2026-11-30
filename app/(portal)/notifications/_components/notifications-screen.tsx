@@ -24,8 +24,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sheet,
   SheetContent,
@@ -34,12 +32,14 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import {
-  NotificationItem,
   getNotificationPreview,
   getNotificationTitle,
 } from "@/components/notification-item";
 import { notificationApi } from "@/lib/api/notifications";
 import { cn } from "@/lib/utils";
+
+import { NotificationGroup } from "./notification-group";
+import { NotificationSkeleton } from "./notification-skeleton";
 
 import type {
   NotificationListResponse,
@@ -80,35 +80,6 @@ function groupByDate(
       items: items.filter((n) => new Date(n.created_at) < startOfYesterday),
     },
   ].filter((g) => g.items.length > 0);
-}
-
-// ---------------------------------------------------------------------------
-// Skeleton
-// ---------------------------------------------------------------------------
-
-function NotificationSkeleton() {
-  return (
-    <div className="flex flex-col gap-3">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <div
-          key={i}
-          className="rounded-xl border border-border border-l-4 border-l-muted bg-card p-4"
-        >
-          <div className="flex items-start gap-3">
-            <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
-            <div className="flex-1 space-y-2">
-              <div className="flex items-center gap-2">
-                <Skeleton className="h-4 w-1/3" />
-                <Skeleton className="h-5 w-20 rounded-full" />
-              </div>
-              <Skeleton className="h-3 w-full" />
-              <Skeleton className="h-3 w-1/4" />
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
 }
 
 // ---------------------------------------------------------------------------
@@ -407,6 +378,14 @@ export function NotificationsScreen() {
     }
   }
 
+  function isMarkingRead(id: string) {
+    return markReadMutation.isPending && markReadMutation.variables === id;
+  }
+
+  function isDeleting(id: string) {
+    return deleteMutation.isPending && deleteMutation.variables === id;
+  }
+
   if (isLoading) {
     return (
       <div className="p-6 space-y-4">
@@ -538,33 +517,15 @@ export function NotificationsScreen() {
 
       {/* Grouped list */}
       {groups.map((group) => (
-        <div key={group.label} className="space-y-3">
-          <div className="flex items-center gap-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground/60">
-              {group.label}
-            </p>
-            <Separator className="flex-1" />
-          </div>
-          <div className="flex flex-col gap-3">
-            {group.items.map((n) => (
-              <NotificationItem
-                key={n.id}
-                notification={n}
-                variant="card"
-                onCardClick={() => handleOpen(n)}
-                onMarkRead={(id) => markReadMutation.mutate(id)}
-                onDelete={(id) => deleteMutation.mutate(id)}
-                isMarkingRead={
-                  markReadMutation.isPending &&
-                  markReadMutation.variables === n.id
-                }
-                isDeleting={
-                  deleteMutation.isPending && deleteMutation.variables === n.id
-                }
-              />
-            ))}
-          </div>
-        </div>
+        <NotificationGroup
+          key={group.label}
+          group={group}
+          onOpen={handleOpen}
+          onMarkRead={(id) => markReadMutation.mutate(id)}
+          onDelete={(id) => deleteMutation.mutate(id)}
+          isMarkingRead={isMarkingRead}
+          isDeleting={isDeleting}
+        />
       ))}
 
       {/* Detail sheet */}
