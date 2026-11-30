@@ -5,63 +5,24 @@ import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { preRegistrationApi } from "@/lib/api/pre-registration";
 import {
   preRegistrationSchema,
   type PreRegistrationFormData,
 } from "@/lib/validation/pre-registration";
-import { cn } from "@/lib/utils";
+
+import { BranchSection } from "./branch-section";
+import { EnrollmentTypeSection } from "./enrollment-type-section";
+import { StudentInfoSection } from "./student-info-section";
+import { SubscriptionPeriodSection } from "./subscription-period-section";
+import { ContactsSection } from "./contacts-section";
+import { PermissionsSection } from "./permissions-section";
 
 import type { Branch } from "@/types/pre-registration";
 import type { ApiError } from "@/types/auth";
 
-const GRADE_LEVELS = [
-  "Nursery",
-  "Kinder 1",
-  "Kinder 2",
-  "Grade 1",
-  "Grade 2",
-  "Grade 3",
-  "Grade 4",
-  "Grade 5",
-  "Grade 6",
-  "Grade 7",
-  "Grade 8",
-  "Grade 9",
-  "Grade 10",
-  "Grade 11",
-  "Grade 12",
-];
-
-const SCHOOL_MONTHS = [
-  { value: "june", label: "June" },
-  { value: "july", label: "July" },
-  { value: "august", label: "August" },
-  { value: "september", label: "September" },
-  { value: "october", label: "October" },
-  { value: "november", label: "November" },
-  { value: "december", label: "December" },
-  { value: "january", label: "January" },
-  { value: "february", label: "February" },
-  { value: "march", label: "March" },
-];
-
-const RELATIONSHIPS = [
-  "Mother",
-  "Father",
-  "Guardian",
-  "Grandparent",
-  "Sibling",
-  "Other",
-];
-
-const CURRENT_YEAR = new Date().getFullYear();
-const SCHOOL_YEARS = [CURRENT_YEAR, CURRENT_YEAR + 1, CURRENT_YEAR + 2];
-
-type ContactField = {
+export type ContactField = {
   full_name: string;
   relationship: string;
   phone: string;
@@ -70,7 +31,7 @@ type ContactField = {
   is_primary: boolean;
 };
 
-type FormValues = {
+export type FormValues = {
   branch_id: number | null;
   first_name: string;
   last_name: string;
@@ -123,7 +84,7 @@ const INITIAL_VALUES: FormValues = {
 // Sub-components
 // ---------------------------------------------------------------------------
 
-function SectionCard({
+export function SectionCard({
   title,
   children,
 }: {
@@ -140,7 +101,7 @@ function SectionCard({
   );
 }
 
-function FieldError({ message }: { message?: string }) {
+export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
     <p
@@ -153,7 +114,7 @@ function FieldError({ message }: { message?: string }) {
   );
 }
 
-function FormField({
+export function FormField({
   label,
   htmlFor,
   required,
@@ -178,10 +139,10 @@ function FormField({
   );
 }
 
-const SELECT_CLASSES =
+export const SELECT_CLASSES =
   "flex h-9 w-full rounded-md border border-border bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 
-const TEXTAREA_CLASSES =
+export const TEXTAREA_CLASSES =
   "flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 
 export function PreRegistrationForm() {
@@ -396,559 +357,50 @@ export function PreRegistrationForm() {
       )}
 
       {/* Section 1: Branch */}
-      <SectionCard title="Branch">
-        {branchesLoading ? (
-          <div className="grid grid-cols-2 gap-3">
-            {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-12 w-full rounded-lg" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {branches.map((branch) => (
-              <button
-                key={branch.id}
-                type="button"
-                onClick={() =>
-                  setValues((v) => ({ ...v, branch_id: branch.id }))
-                }
-                className={cn(
-                  "rounded-lg border p-3 text-left text-sm transition-colors",
-                  values.branch_id === branch.id
-                    ? "border-primary bg-primary/5 font-semibold text-primary"
-                    : "border-border hover:bg-muted/40",
-                )}
-              >
-                {branch.name}
-              </button>
-            ))}
-          </div>
-        )}
-        <FieldError message={fieldErrors.branch_id?.[0]} />
-      </SectionCard>
+      <BranchSection
+        branches={branches}
+        branchesLoading={branchesLoading}
+        values={values}
+        setValues={setValues}
+        fieldErrors={fieldErrors}
+      />
 
       {/* Section 2: Enrollment Type */}
-      <SectionCard title="Enrollment Type">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {[
-            {
-              value: "non_subscription" as const,
-              label: "Non-Subscription",
-              desc: "Wallet-only purchases",
-            },
-            {
-              value: "subscription" as const,
-              label: "Subscription",
-              desc: "Monthly fee-based enrollment",
-            },
-          ].map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() =>
-                setValues((v) => ({ ...v, enrollment_type: opt.value }))
-              }
-              className={cn(
-                "rounded-lg border p-4 text-left transition-colors",
-                values.enrollment_type === opt.value
-                  ? "border-primary bg-primary/5"
-                  : "border-border hover:bg-muted/40",
-              )}
-            >
-              <p
-                className={cn(
-                  "text-sm font-semibold",
-                  values.enrollment_type === opt.value
-                    ? "text-primary"
-                    : "text-foreground",
-                )}
-              >
-                {opt.label}
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{opt.desc}</p>
-            </button>
-          ))}
-        </div>
-        <FieldError message={fieldErrors.enrollment_type?.[0]} />
-      </SectionCard>
+      <EnrollmentTypeSection
+        values={values}
+        setValues={setValues}
+        fieldErrors={fieldErrors}
+      />
 
       {/* Section 3: Student Information */}
-      <SectionCard title="Student Information">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField
-            label="First Name"
-            htmlFor="first_name"
-            required
-            error={fieldErrors.first_name?.[0]}
-          >
-            <Input
-              id="first_name"
-              value={values.first_name}
-              onChange={(e) =>
-                setValues((v) => ({ ...v, first_name: e.target.value }))
-              }
-              aria-invalid={!!fieldErrors.first_name}
-              className={cn(fieldErrors.first_name && "border-destructive")}
-            />
-          </FormField>
-
-          <FormField
-            label="Last Name"
-            htmlFor="last_name"
-            required
-            error={fieldErrors.last_name?.[0]}
-          >
-            <Input
-              id="last_name"
-              value={values.last_name}
-              onChange={(e) =>
-                setValues((v) => ({ ...v, last_name: e.target.value }))
-              }
-              aria-invalid={!!fieldErrors.last_name}
-              className={cn(fieldErrors.last_name && "border-destructive")}
-            />
-          </FormField>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField
-            label="Grade Level"
-            htmlFor="grade_level"
-            required
-            error={fieldErrors.grade_level?.[0]}
-          >
-            <select
-              id="grade_level"
-              value={values.grade_level}
-              onChange={(e) =>
-                setValues((v) => ({ ...v, grade_level: e.target.value }))
-              }
-              className={cn(
-                SELECT_CLASSES,
-                fieldErrors.grade_level && "border-destructive",
-              )}
-            >
-              <option value="">Select grade…</option>
-              {GRADE_LEVELS.map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </select>
-          </FormField>
-
-          <FormField
-            label="Section (optional)"
-            htmlFor="section"
-            error={undefined}
-          >
-            <Input
-              id="section"
-              value={values.section}
-              onChange={(e) =>
-                setValues((v) => ({ ...v, section: e.target.value }))
-              }
-              placeholder="e.g. Sampaguita"
-            />
-          </FormField>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField
-            label="Birthday"
-            htmlFor="birthday"
-            required
-            error={fieldErrors.birthday?.[0]}
-          >
-            <Input
-              id="birthday"
-              type="date"
-              value={values.birthday}
-              max={new Date().toISOString().split("T")[0]}
-              onChange={(e) =>
-                setValues((v) => ({ ...v, birthday: e.target.value }))
-              }
-              aria-invalid={!!fieldErrors.birthday}
-              className={cn(fieldErrors.birthday && "border-destructive")}
-            />
-          </FormField>
-
-          <FormField
-            label="Student No. (optional)"
-            htmlFor="student_number"
-            error={undefined}
-          >
-            <Input
-              id="student_number"
-              value={values.student_number}
-              onChange={(e) =>
-                setValues((v) => ({ ...v, student_number: e.target.value }))
-              }
-              placeholder="e.g. SB-2024-001"
-            />
-          </FormField>
-        </div>
-
-        <FormField
-          label="Allergies / Dietary Restrictions (optional)"
-          htmlFor="allergies"
-          error={undefined}
-        >
-          <textarea
-            id="allergies"
-            value={values.allergies}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, allergies: e.target.value }))
-            }
-            rows={2}
-            placeholder="List any known allergies or dietary restrictions"
-            className={TEXTAREA_CLASSES}
-          />
-        </FormField>
-
-        <FormField label="Notes (optional)" htmlFor="notes" error={undefined}>
-          <textarea
-            id="notes"
-            value={values.notes}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, notes: e.target.value }))
-            }
-            rows={2}
-            placeholder="Any additional information for the canteen staff"
-            className={TEXTAREA_CLASSES}
-          />
-        </FormField>
-      </SectionCard>
+      <StudentInfoSection
+        values={values}
+        setValues={setValues}
+        fieldErrors={fieldErrors}
+      />
 
       {/* Section 4: Subscription Period (conditional) */}
-      {values.enrollment_type === "subscription" && (
-        <SectionCard title="Subscription Period">
-          <p className="text-xs text-muted-foreground">
-            Select the range of school months to create payment records for this
-            student.
-          </p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField
-              label="Start Month"
-              htmlFor="sub_start_month"
-              required
-              error={fieldErrors.subscription_start_month?.[0]}
-            >
-              <select
-                id="sub_start_month"
-                value={values.subscription_start_month}
-                onChange={(e) =>
-                  setValues((v) => ({
-                    ...v,
-                    subscription_start_month: e.target.value,
-                  }))
-                }
-                className={cn(
-                  SELECT_CLASSES,
-                  fieldErrors.subscription_start_month && "border-destructive",
-                )}
-              >
-                <option value="">Select month…</option>
-                {SCHOOL_MONTHS.map((m) => (
-                  <option key={m.value} value={m.value}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-
-            <FormField
-              label="Start Year"
-              htmlFor="sub_start_year"
-              required
-              error={fieldErrors.subscription_start_year?.[0]}
-            >
-              <select
-                id="sub_start_year"
-                value={values.subscription_start_year ?? ""}
-                onChange={(e) =>
-                  setValues((v) => ({
-                    ...v,
-                    subscription_start_year: e.target.value
-                      ? Number(e.target.value)
-                      : null,
-                  }))
-                }
-                className={cn(
-                  SELECT_CLASSES,
-                  fieldErrors.subscription_start_year && "border-destructive",
-                )}
-              >
-                <option value="">Select year…</option>
-                {SCHOOL_YEARS.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-
-            <FormField
-              label="End Month"
-              htmlFor="sub_end_month"
-              required
-              error={fieldErrors.subscription_end_month?.[0]}
-            >
-              <select
-                id="sub_end_month"
-                value={values.subscription_end_month}
-                onChange={(e) =>
-                  setValues((v) => ({
-                    ...v,
-                    subscription_end_month: e.target.value,
-                  }))
-                }
-                className={cn(
-                  SELECT_CLASSES,
-                  fieldErrors.subscription_end_month && "border-destructive",
-                )}
-              >
-                <option value="">Select month…</option>
-                {SCHOOL_MONTHS.map((m) => (
-                  <option key={m.value} value={m.value}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-
-            <FormField
-              label="End Year"
-              htmlFor="sub_end_year"
-              required
-              error={fieldErrors.subscription_end_year?.[0]}
-            >
-              <select
-                id="sub_end_year"
-                value={values.subscription_end_year ?? ""}
-                onChange={(e) =>
-                  setValues((v) => ({
-                    ...v,
-                    subscription_end_year: e.target.value
-                      ? Number(e.target.value)
-                      : null,
-                  }))
-                }
-                className={cn(
-                  SELECT_CLASSES,
-                  fieldErrors.subscription_end_year && "border-destructive",
-                )}
-              >
-                <option value="">Select year…</option>
-                {SCHOOL_YEARS.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-          </div>
-        </SectionCard>
-      )}
+      <SubscriptionPeriodSection
+        values={values}
+        setValues={setValues}
+        fieldErrors={fieldErrors}
+      />
 
       {/* Section 5: Parent/Guardian Contacts */}
-      <SectionCard title="Parent / Guardian Contacts">
-        <div className="flex items-center justify-between">
-          <p className="text-xs text-muted-foreground">
-            At least one contact required (up to 3).
-          </p>
-          {values.contacts.length < 3 && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={addContact}
-            >
-              + Add Contact
-            </Button>
-          )}
-        </div>
-        <FieldError message={fieldErrors.contacts?.[0]} />
-
-        <div className="space-y-4">
-          {values.contacts.map((contact, idx) => (
-            <div
-              key={idx}
-              className="rounded-lg border border-border bg-muted/30 p-4 space-y-3"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Contact {idx + 1}
-                  {idx === 0 && " — Primary"}
-                </p>
-                {idx > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => removeContact(idx)}
-                    className="text-xs text-destructive hover:underline"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField
-                  label="Full Name"
-                  htmlFor={`contact_${idx}_full_name`}
-                  required
-                  error={fieldErrors[`contacts.${idx}.full_name`]?.[0]}
-                >
-                  <Input
-                    id={`contact_${idx}_full_name`}
-                    value={contact.full_name}
-                    onChange={(e) =>
-                      setContact(idx, "full_name", e.target.value)
-                    }
-                    aria-invalid={!!fieldErrors[`contacts.${idx}.full_name`]}
-                    className={cn(
-                      fieldErrors[`contacts.${idx}.full_name`] &&
-                        "border-destructive",
-                    )}
-                  />
-                </FormField>
-
-                <FormField
-                  label="Relationship"
-                  htmlFor={`contact_${idx}_relationship`}
-                  required
-                  error={fieldErrors[`contacts.${idx}.relationship`]?.[0]}
-                >
-                  <select
-                    id={`contact_${idx}_relationship`}
-                    value={contact.relationship}
-                    onChange={(e) =>
-                      setContact(idx, "relationship", e.target.value)
-                    }
-                    className={cn(
-                      SELECT_CLASSES,
-                      fieldErrors[`contacts.${idx}.relationship`] &&
-                        "border-destructive",
-                    )}
-                  >
-                    <option value="">Select relationship…</option>
-                    {RELATIONSHIPS.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-                </FormField>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField
-                  label="Phone"
-                  htmlFor={`contact_${idx}_phone`}
-                  required
-                  error={fieldErrors[`contacts.${idx}.phone`]?.[0]}
-                >
-                  <Input
-                    id={`contact_${idx}_phone`}
-                    type="tel"
-                    value={contact.phone}
-                    onChange={(e) => setContact(idx, "phone", e.target.value)}
-                    placeholder="09171234567"
-                    aria-invalid={!!fieldErrors[`contacts.${idx}.phone`]}
-                    className={cn(
-                      fieldErrors[`contacts.${idx}.phone`] &&
-                        "border-destructive",
-                    )}
-                  />
-                </FormField>
-
-                <FormField
-                  label="Email (For Parent's Portal access)"
-                  htmlFor={`contact_${idx}_email`}
-                  error={undefined}
-                >
-                  <Input
-                    id={`contact_${idx}_email`}
-                    type="email"
-                    value={contact.email}
-                    onChange={(e) => setContact(idx, "email", e.target.value)}
-                    placeholder="parent@example.com"
-                  />
-                </FormField>
-              </div>
-
-              <FormField
-                label="Address"
-                htmlFor={`contact_${idx}_address`}
-                required
-                error={fieldErrors[`contacts.${idx}.address`]?.[0]}
-              >
-                <Input
-                  id={`contact_${idx}_address`}
-                  value={contact.address}
-                  onChange={(e) => setContact(idx, "address", e.target.value)}
-                  placeholder="Full home address"
-                  aria-invalid={!!fieldErrors[`contacts.${idx}.address`]}
-                  className={cn(
-                    fieldErrors[`contacts.${idx}.address`] &&
-                      "border-destructive",
-                  )}
-                />
-              </FormField>
-            </div>
-          ))}
-        </div>
-      </SectionCard>
+      <ContactsSection
+        values={values}
+        fieldErrors={fieldErrors}
+        setContact={setContact}
+        addContact={addContact}
+        removeContact={removeContact}
+      />
 
       {/* Section 6: Permissions & Acknowledgement */}
-      <SectionCard title="Permissions & Acknowledgement">
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            checked={values.permissions_checked}
-            onChange={(e) =>
-              setValues((v) => ({
-                ...v,
-                permissions_checked: e.target.checked,
-              }))
-            }
-            className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
-          />
-          <span className="text-sm text-foreground">
-            I confirm that the information provided is accurate and I authorize
-            Sunbites canteen to process this pre-registration. I understand that
-            approval is subject to review.
-          </span>
-        </label>
-        <FieldError message={fieldErrors.permissions_checked?.[0]} />
-
-        <FormField
-          label="Parent/Guardian Signature (Full Name)"
-          htmlFor="signatory_name"
-          required
-          error={fieldErrors.signatory_name?.[0]}
-        >
-          <Input
-            id="signatory_name"
-            value={values.signatory_name}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, signatory_name: e.target.value }))
-            }
-            placeholder="Type your full name as signature"
-            aria-invalid={!!fieldErrors.signatory_name}
-            className={cn(fieldErrors.signatory_name && "border-destructive")}
-          />
-        </FormField>
-
-        <p className="text-xs text-muted-foreground">
-          Date:{" "}
-          {new Date().toLocaleDateString("en-PH", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          })}
-        </p>
-      </SectionCard>
+      <PermissionsSection
+        values={values}
+        setValues={setValues}
+        fieldErrors={fieldErrors}
+      />
 
       <Button type="submit" className="w-full" disabled={submitting}>
         {submitting ? "Submitting…" : "Submit Pre-Registration"}
