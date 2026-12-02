@@ -19,16 +19,19 @@ import {
 import { Button } from "@/components/ui/button";
 import { NotificationDetailSheet } from "@/components/notification-detail-sheet";
 import { notificationApi } from "@/lib/api/notifications";
+import { useDeleteNotification } from "@/hooks/use-delete-notification";
+import { useMarkNotificationRead } from "@/hooks/use-mark-notification-read";
+import {
+  notificationKeys,
+  notificationQueries,
+} from "@/lib/queries/notifications";
 import { groupByDate } from "@/lib/relative-time";
 import { cn } from "@/lib/utils";
 
 import { NotificationGroup } from "./notification-group";
 import { NotificationSkeleton } from "./notification-skeleton";
 
-import type {
-  NotificationListResponse,
-  ParentNotification,
-} from "@/types/notification";
+import type { ParentNotification } from "@/types/notification";
 
 type Tab = "all" | "unread";
 
@@ -43,78 +46,27 @@ export function NotificationsScreen() {
     useState<ParentNotification | null>(null);
   const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["notifications"],
-    queryFn: () => notificationApi.list(),
-  });
+  const { data, isLoading } = useQuery(notificationQueries.list());
 
-  const { data: countData } = useQuery({
-    queryKey: ["unread-count"],
-    queryFn: () => notificationApi.unreadCount(),
-  });
+  const { data: countData } = useQuery(notificationQueries.unreadCount());
 
   const unreadCount = countData?.count ?? 0;
   const notifications = data?.data ?? [];
 
   function invalidateAll() {
-    queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    queryClient.invalidateQueries({ queryKey: ["unread-count"] });
+    queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+    queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount });
   }
 
-  const markReadMutation = useMutation({
-    mutationFn: (id: string) => notificationApi.markRead(id),
-    onMutate: async (id) => {
-      await queryClient.cancelQueries({ queryKey: ["notifications"] });
-      const prev = queryClient.getQueryData(["notifications"]) as
-        NotificationListResponse | undefined;
-      queryClient.setQueryData(
-        ["notifications"],
-        (old: NotificationListResponse | undefined) => ({
-          ...old,
-          data: old?.data?.map((n: ParentNotification) =>
-            n.id === id ? { ...n, read_at: new Date().toISOString() } : n,
-          ),
-        }),
-      );
-      return { prev };
-    },
-    onError: (
-      _err: unknown,
-      _id: string,
-      ctx: { prev: NotificationListResponse | undefined } | undefined,
-    ) => {
-      if (ctx?.prev) queryClient.setQueryData(["notifications"], ctx.prev);
-    },
-    onSettled: () => invalidateAll(),
-  });
+  const markReadMutation = useMarkNotificationRead([
+    notificationKeys.all,
+    notificationKeys.unreadCount,
+  ]);
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => notificationApi.destroy(id),
-    onMutate: async (id) => {
-      await queryClient.cancelQueries({ queryKey: ["notifications"] });
-      const prev = queryClient.getQueryData(["notifications"]) as
-        NotificationListResponse | undefined;
-      queryClient.setQueryData(
-        ["notifications"],
-        (old: NotificationListResponse | undefined) => ({
-          ...old,
-          data: old?.data?.filter((n: ParentNotification) => n.id !== id),
-        }),
-      );
-      return { prev };
-    },
-    onError: (
-      _err: unknown,
-      _id: string,
-      ctx: { prev: NotificationListResponse | undefined } | undefined,
-    ) => {
-      if (ctx?.prev) queryClient.setQueryData(["notifications"], ctx.prev);
-      toast.error("Failed to delete notification.");
-    },
-    onSettled: () => {
-      invalidateAll();
-      setSelectedNotification(null);
-    },
+  const deleteMutation = useDeleteNotification({
+    invalidateKeys: [notificationKeys.all, notificationKeys.unreadCount],
+    showErrorToast: true,
+    onSettled: () => setSelectedNotification(null),
   });
 
   const markAllReadMutation = useMutation({

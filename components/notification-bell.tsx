@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { NotificationDetailSheet } from "@/components/notification-detail-sheet";
 import { NotificationPanel } from "@/components/notification-panel";
@@ -12,14 +12,15 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useEcho } from "@/components/providers/echo-provider";
-import { notificationApi } from "@/lib/api/notifications";
+import { useDeleteNotification } from "@/hooks/use-delete-notification";
+import {
+  notificationKeys,
+  notificationQueries,
+} from "@/lib/queries/notifications";
 import { useAuthStore } from "@/lib/store/auth";
 import { cn } from "@/lib/utils";
 
-import type {
-  NotificationListResponse,
-  ParentNotification,
-} from "@/types/notification";
+import type { ParentNotification } from "@/types/notification";
 
 interface Props {
   className?: string;
@@ -38,44 +39,15 @@ export function NotificationBell({ className }: Props) {
   const parent = useAuthStore((s) => s.parent);
 
   const { data } = useQuery({
-    queryKey: ["unread-count"],
-    queryFn: () => notificationApi.unreadCount(),
+    ...notificationQueries.unreadCount(),
     enabled: !!parent,
   });
 
   const unreadCount = data?.count ?? 0;
 
-  function invalidateAll() {
-    queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    queryClient.invalidateQueries({ queryKey: ["unread-count"] });
-  }
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => notificationApi.destroy(id),
-    onMutate: async (id) => {
-      await queryClient.cancelQueries({ queryKey: ["notifications"] });
-      const prev = queryClient.getQueryData(["notifications"]) as
-        NotificationListResponse | undefined;
-      queryClient.setQueryData(
-        ["notifications"],
-        (old: NotificationListResponse | undefined) => ({
-          ...old,
-          data: old?.data?.filter((n: ParentNotification) => n.id !== id),
-        }),
-      );
-      return { prev };
-    },
-    onError: (
-      _err: unknown,
-      _id: string,
-      ctx: { prev: NotificationListResponse | undefined } | undefined,
-    ) => {
-      if (ctx?.prev) queryClient.setQueryData(["notifications"], ctx.prev);
-    },
-    onSettled: () => {
-      invalidateAll();
-      setSelectedNotification(null);
-    },
+  const deleteMutation = useDeleteNotification({
+    invalidateKeys: [notificationKeys.all, notificationKeys.unreadCount],
+    onSettled: () => setSelectedNotification(null),
   });
 
   useEffect(() => {
@@ -83,12 +55,16 @@ export function NotificationBell({ className }: Props) {
     const channel = echo
       .private(`parents.${parent.id}`)
       .listen("PaymentReminderNotification", () => {
-        queryClient.invalidateQueries({ queryKey: ["unread-count"] });
-        queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        queryClient.invalidateQueries({
+          queryKey: notificationKeys.unreadCount,
+        });
+        queryClient.invalidateQueries({ queryKey: notificationKeys.all });
       })
       .listen("AnnouncementNotification", () => {
-        queryClient.invalidateQueries({ queryKey: ["unread-count"] });
-        queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        queryClient.invalidateQueries({
+          queryKey: notificationKeys.unreadCount,
+        });
+        queryClient.invalidateQueries({ queryKey: notificationKeys.all });
       });
     return () => {
       channel.stopListening("PaymentReminderNotification");
