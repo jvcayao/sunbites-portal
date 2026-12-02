@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -241,7 +242,7 @@ export function PreRegistrationForm() {
 
       const result = preRegistrationSchema.safeParse(schemaData);
       if (!result.success) {
-        const flat = result.error.flatten();
+        const flat = z.flattenError(result.error);
         const errors: Record<string, string[]> = {
           ...flat.fieldErrors,
         } as Record<string, string[]>;
