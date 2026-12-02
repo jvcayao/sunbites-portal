@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthStore } from "@/lib/store/auth";
-import { mealPlanApi } from "@/lib/api/portal";
+import { mealPlanQueries } from "@/lib/queries/meal-plan";
 import { cn } from "@/lib/utils";
 
 import type { MealPlanDay } from "@/types/portal";
@@ -153,8 +153,7 @@ export function MealPlanScreen() {
   // TODO: If the API adds multi-branch support, add a branch selector above the
   // month tabs here. For now, the backend derives branch from the linked student.
   const { data, isLoading, error } = useQuery({
-    queryKey: ["portal-meal-plan", activeMonth, activeWeek],
-    queryFn: () => mealPlanApi.get(activeMonth, activeWeek),
+    ...mealPlanQueries.week(activeMonth, activeWeek),
     enabled: hasSubscriptionStudent, // skip the query when access is denied
   });
 
