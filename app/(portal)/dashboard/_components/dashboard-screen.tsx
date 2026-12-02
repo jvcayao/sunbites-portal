@@ -6,7 +6,7 @@ import { AlertTriangle, ArrowRight, Wallet } from "lucide-react";
 
 import { EnrollmentStatusBadge } from "@/components/enrollment-status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { dashboardApi } from "@/lib/api/portal";
+import { dashboardQueries } from "@/lib/queries/dashboard";
 import { formatPHP } from "@/lib/format";
 
 import { SpendingInsights } from "./spending-insights";
@@ -101,10 +101,7 @@ function StudentCard({
 }
 
 export function DashboardScreen() {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["dashboard"],
-    queryFn: dashboardApi.get,
-  });
+  const { data, isLoading, error } = useQuery(dashboardQueries.get());
 
   return (
     <div className="space-y-10">
