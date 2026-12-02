@@ -15,32 +15,15 @@ import { profileApi } from "@/lib/api/portal";
 import { profileKeys, profileQueries } from "@/lib/queries/profile";
 import { useAuthStore } from "@/lib/store/auth";
 import { cn } from "@/lib/utils";
+import {
+  passwordSchema,
+  profileSchema,
+  type PasswordFormData,
+  type ProfileFormData,
+} from "@/lib/validation/profile";
 
 import type { ApiError } from "@/types/auth";
 import type { AuthParent } from "@/types/auth";
-
-// ---- Validation ----
-
-const profileSchema = z.object({
-  first_name: z.string().min(1, "First name is required"),
-  last_name: z.string().min(1, "Last name is required"),
-  phone: z.string().optional(),
-  address: z.string().optional(),
-});
-
-const passwordSchema = z
-  .object({
-    current_password: z.string().min(1, "Current password is required"),
-    password: z.string().min(8, "New password must be at least 8 characters"),
-    password_confirmation: z.string().min(1, "Please confirm your password"),
-  })
-  .refine((d) => d.password === d.password_confirmation, {
-    message: "Passwords do not match",
-    path: ["password_confirmation"],
-  });
-
-type ProfileFormData = z.infer<typeof profileSchema>;
-type PasswordFormData = z.infer<typeof passwordSchema>;
 
 // ---- Profile Info Section ----
 
@@ -78,7 +61,7 @@ function ProfileInfoSection({ profile }: { profile: AuthParent }) {
     e.preventDefault();
     const result = profileSchema.safeParse(values);
     if (!result.success) {
-      setFieldErrors(result.error.flatten().fieldErrors);
+      setFieldErrors(z.flattenError(result.error).fieldErrors);
       return;
     }
     setFieldErrors({});
@@ -183,7 +166,7 @@ function ChangePasswordSection() {
     e.preventDefault();
     const result = passwordSchema.safeParse(values);
     if (!result.success) {
-      setFieldErrors(result.error.flatten().fieldErrors);
+      setFieldErrors(z.flattenError(result.error).fieldErrors);
       return;
     }
     setFieldErrors({});
