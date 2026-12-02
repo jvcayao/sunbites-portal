@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { profileApi } from "@/lib/api/portal";
+import { profileKeys, profileQueries } from "@/lib/queries/profile";
 import { useAuthStore } from "@/lib/store/auth";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +61,7 @@ function ProfileInfoSection({ profile }: { profile: AuthParent }) {
     onSuccess: (updated) => {
       toast.success("Profile updated.");
       store.login(store.token!, updated);
-      queryClient.setQueryData(["profile"], updated);
+      queryClient.setQueryData(profileKeys.all, updated);
     },
     onError: (err: ApiError) => {
       if (err.errors) {
@@ -256,7 +257,7 @@ function ProfilePhotoSection({ profile }: { profile: AuthParent }) {
         profile_photo_url: result.profile_photo_url,
       };
       store.login(store.token!, updatedProfile);
-      queryClient.setQueryData(["profile"], updatedProfile);
+      queryClient.setQueryData(profileKeys.all, updatedProfile);
     },
     onError: (err: ApiError) => {
       toast.error(err.message ?? "Failed to upload photo.");
@@ -348,14 +349,7 @@ function ProfilePageSkeleton() {
 }
 
 export function ProfileScreen() {
-  const {
-    data: profile,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ["profile"],
-    queryFn: profileApi.get,
-  });
+  const { data: profile, isLoading, error } = useQuery(profileQueries.get());
 
   if (isLoading) return <ProfilePageSkeleton />;
 
