@@ -10,7 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { feedbackApi, studentsApi } from "@/lib/api/portal";
+import { feedbackApi } from "@/lib/api/portal";
+import { feedbackKeys, feedbackQueries } from "@/lib/queries/feedback";
+import { studentQueries } from "@/lib/queries/students";
 import { formatDate } from "@/lib/format";
 import { useAuthStore } from "@/lib/store/auth";
 import { cn } from "@/lib/utils";
@@ -118,10 +120,7 @@ function StarRating({
 
 function FeedbackForm() {
   const queryClient = useQueryClient();
-  const { data: studentsData } = useQuery({
-    queryKey: ["students"],
-    queryFn: studentsApi.list,
-  });
+  const { data: studentsData } = useQuery(studentQueries.list());
 
   // Keep has_subscription_student flag accurate after staff enrollment changes.
   const updateParent = useAuthStore((s) => s.updateParent);
@@ -157,7 +156,7 @@ function FeedbackForm() {
         message: "",
       });
       setFieldErrors({});
-      queryClient.invalidateQueries({ queryKey: ["feedback"] });
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.all });
     },
     onError: (err: ApiError) => {
       toast.error(err.message ?? "Failed to submit feedback.");
@@ -330,10 +329,7 @@ function FeedbackItemCard({ item }: { item: FeedbackItem }) {
 }
 
 function PreviousFeedbackSection() {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["feedback"],
-    queryFn: feedbackApi.list,
-  });
+  const { data, isLoading, error } = useQuery(feedbackQueries.list());
 
   return (
     <section aria-labelledby="previous-feedback-heading">
