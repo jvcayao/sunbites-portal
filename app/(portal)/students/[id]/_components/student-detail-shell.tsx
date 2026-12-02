@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { studentsApi } from "@/lib/api/portal";
+import { studentKeys, studentQueries } from "@/lib/queries/students";
 import { useAuthStore } from "@/lib/store/auth";
 import { cn } from "@/lib/utils";
 
@@ -53,10 +53,7 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
   const initialTab = (searchParams.get("tab") as TabId | null) ?? "profile";
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
 
-  const { data: studentsData, isLoading } = useQuery({
-    queryKey: ["students"],
-    queryFn: studentsApi.list,
-  });
+  const { data: studentsData, isLoading } = useQuery(studentQueries.list());
 
   const updateParent = useAuthStore((s) => s.updateParent);
   const parent = useAuthStore((s) => s.parent);
@@ -80,7 +77,7 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
     : BASE_TABS;
 
   function handlePhotoUploaded() {
-    queryClient.invalidateQueries({ queryKey: ["students"] });
+    queryClient.invalidateQueries({ queryKey: studentKeys.all });
   }
 
   return (

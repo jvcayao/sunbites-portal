@@ -10,7 +10,7 @@ import { useAuthStore } from "@/lib/store/auth";
 import { EnrollmentStatusBadge } from "@/components/enrollment-status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { studentsApi } from "@/lib/api/portal";
+import { studentQueries } from "@/lib/queries/students";
 import { formatPHP } from "@/lib/format";
 
 import type { StudentDetail } from "@/types/portal";
@@ -70,10 +70,7 @@ function StudentRow({ student }: { student: StudentDetail }) {
 }
 
 export function StudentsScreen() {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["students"],
-    queryFn: studentsApi.list,
-  });
+  const { data, isLoading, error } = useQuery(studentQueries.list());
 
   // Keep has_subscription_student flag accurate after staff enrollment changes.
   const updateParent = useAuthStore((s) => s.updateParent);

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { studentsApi } from "@/lib/api/portal";
+import { studentQueries } from "@/lib/queries/students";
 import type { DashboardData } from "@/types/portal";
 import { StudentSwitcher, STUDENT_COLORS } from "./student-switcher";
 import { SpendingStatCells } from "./spending-stat-cells";
@@ -22,8 +22,7 @@ export function SpendingInsights({ students }: Props) {
   const color = STUDENT_COLORS[activeIndex] ?? "#6B7280";
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ["spending-summary", activeStudent?.id],
-    queryFn: () => studentsApi.spendingSummary(activeStudent!.id),
+    ...studentQueries.spendingSummary(activeStudent?.id),
     enabled: students.length > 0,
   });
 

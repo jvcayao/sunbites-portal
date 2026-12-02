@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { studentsApi } from "@/lib/api/portal";
+import { studentKeys, studentQueries } from "@/lib/queries/students";
 import { formatDate, formatPHP } from "@/lib/format";
-import { getDateRange, type DateRangeFilter } from "@/lib/date-range";
 import { cn } from "@/lib/utils";
 import { FilterPills } from "./filter-pills";
 
@@ -63,23 +63,9 @@ export function WalletTab({ studentId }: WalletTabProps) {
   const [timeFilter, setTimeFilter] = useState("all");
   const [page, setPage] = useState(1);
 
-  const typeParam =
-    typeFilter === "all" ? undefined : (typeFilter as "deposit" | "withdraw");
-  const dateRange =
-    timeFilter === "all"
-      ? undefined
-      : getDateRange(timeFilter as DateRangeFilter);
-
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["student-wallet", studentId, typeFilter, timeFilter, page],
-    queryFn: () =>
-      studentsApi.wallet(studentId, {
-        page,
-        type: typeParam,
-        from: dateRange?.from,
-        to: dateRange?.to,
-      }),
-  });
+  const { data, isLoading, error } = useQuery(
+    studentQueries.wallet(studentId, typeFilter, timeFilter, page),
+  );
 
   useEffect(() => {
     if (data && !alertEditing) {
@@ -94,7 +80,7 @@ export function WalletTab({ studentId }: WalletTabProps) {
       toast.success("Wallet alert threshold updated.");
       setAlertEditing(false);
       queryClient.invalidateQueries({
-        queryKey: ["student-wallet", studentId],
+        queryKey: studentKeys.walletByStudent(studentId),
       });
     },
     onError: (err: ApiError) => {

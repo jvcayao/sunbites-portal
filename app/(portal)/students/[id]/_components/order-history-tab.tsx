@@ -5,9 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { studentsApi } from "@/lib/api/portal";
+import { studentQueries } from "@/lib/queries/students";
 import { formatDate, formatPHP } from "@/lib/format";
-import { getDateRange, type DateRangeFilter } from "@/lib/date-range";
 import { FilterPills } from "./filter-pills";
 
 import type { ActivityItem } from "@/types/portal";
@@ -62,24 +61,9 @@ export function OrderHistoryTab({ studentId }: OrderHistoryTabProps) {
   const [page, setPage] = useState(1);
   const perPage = 15;
 
-  const methodParam =
-    methodFilter === "all" ? undefined : (methodFilter as "cash" | "wallet");
-  const dateRange =
-    timeFilter === "all"
-      ? undefined
-      : getDateRange(timeFilter as DateRangeFilter);
-
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["student-activity", studentId, methodFilter, timeFilter, page],
-    queryFn: () =>
-      studentsApi.activity(studentId, {
-        page,
-        per_page: perPage,
-        payment_method: methodParam,
-        from: dateRange?.from,
-        to: dateRange?.to,
-      }),
-  });
+  const { data, isLoading, error } = useQuery(
+    studentQueries.activity(studentId, methodFilter, timeFilter, page, perPage),
+  );
 
   function handleMethodChange(value: string) {
     setMethodFilter(value);
