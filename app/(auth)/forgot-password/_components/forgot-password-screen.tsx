@@ -11,10 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { portalAuthApi } from "@/lib/api/portal";
 import { cn } from "@/lib/utils";
-
-const schema = z.object({
-  email: z.string().email("Enter a valid email address"),
-});
+import { forgotPasswordSchema as schema } from "@/lib/validation/auth";
 
 export function ForgotPasswordScreen() {
   const [email, setEmail] = useState("");
@@ -34,7 +31,7 @@ export function ForgotPasswordScreen() {
     e.preventDefault();
     const result = schema.safeParse({ email });
     if (!result.success) {
-      setFieldErrors(result.error.flatten().fieldErrors);
+      setFieldErrors(z.flattenError(result.error).fieldErrors);
       return;
     }
     setFieldErrors({});

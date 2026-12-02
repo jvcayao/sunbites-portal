@@ -11,20 +11,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { portalAuthApi } from "@/lib/api/portal";
 import { cn } from "@/lib/utils";
+import {
+  setPasswordSchema as schema,
+  type SetPasswordFormData as FormData,
+} from "@/lib/validation/auth";
 
 import type { ApiError } from "@/types/auth";
-
-const schema = z
-  .object({
-    password: z.string().min(8, "Password must be at least 8 characters"),
-    password_confirmation: z.string().min(1, "Please confirm your password"),
-  })
-  .refine((data) => data.password === data.password_confirmation, {
-    message: "Passwords do not match",
-    path: ["password_confirmation"],
-  });
-
-type FormData = z.infer<typeof schema>;
 
 export function ActivateForm() {
   const searchParams = useSearchParams();
@@ -101,7 +93,7 @@ export function ActivateForm() {
     e.preventDefault();
     const result = schema.safeParse(values);
     if (!result.success) {
-      setFieldErrors(result.error.flatten().fieldErrors);
+      setFieldErrors(z.flattenError(result.error).fieldErrors);
       return;
     }
     setFieldErrors({});
