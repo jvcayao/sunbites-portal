@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -57,7 +57,7 @@ function TransactionRow({ tx }: { tx: Transaction }) {
 
 export function WalletTab({ studentId }: WalletTabProps) {
   const queryClient = useQueryClient();
-  const [alertInput, setAlertInput] = useState<string>("");
+  const [alertDraft, setAlertDraft] = useState<string>("");
   const [alertEditing, setAlertEditing] = useState(false);
   const [typeFilter, setTypeFilter] = useState("all");
   const [timeFilter, setTimeFilter] = useState("all");
@@ -67,11 +67,9 @@ export function WalletTab({ studentId }: WalletTabProps) {
     studentQueries.wallet(studentId, typeFilter, timeFilter, page),
   );
 
-  useEffect(() => {
-    if (data && !alertEditing) {
-      startTransition(() => setAlertInput(String(data.wallet_alert_threshold)));
-    }
-  }, [data, alertEditing]);
+  const alertValue = alertEditing
+    ? alertDraft
+    : String(data?.wallet_alert_threshold ?? "");
 
   const alertMutation = useMutation({
     mutationFn: (threshold: number) =>
@@ -89,7 +87,7 @@ export function WalletTab({ studentId }: WalletTabProps) {
   });
 
   function handleSaveAlert() {
-    const threshold = Number(alertInput);
+    const threshold = Number(alertDraft);
     if (isNaN(threshold) || threshold < 0) {
       toast.error("Enter a valid threshold amount.");
       return;
@@ -156,7 +154,7 @@ export function WalletTab({ studentId }: WalletTabProps) {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setAlertInput(String(data?.wallet_alert_threshold ?? 0));
+                  setAlertDraft(String(data?.wallet_alert_threshold ?? 0));
                   setAlertEditing(true);
                 }}
               >
@@ -169,8 +167,8 @@ export function WalletTab({ studentId }: WalletTabProps) {
                 type="number"
                 min="0"
                 step="1"
-                value={alertInput}
-                onChange={(e) => setAlertInput(e.target.value)}
+                value={alertValue}
+                onChange={(e) => setAlertDraft(e.target.value)}
                 className="w-28"
                 aria-label="Alert threshold amount"
               />
