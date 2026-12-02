@@ -16,35 +16,15 @@ import { studentQueries } from "@/lib/queries/students";
 import { formatDate } from "@/lib/format";
 import { useAuthStore } from "@/lib/store/auth";
 import { cn } from "@/lib/utils";
+import {
+  CATEGORIES,
+  feedbackSchema,
+  type CategoryValue,
+  type FeedbackFormData,
+} from "@/lib/validation/feedback";
 
 import type { ApiError } from "@/types/auth";
 import type { FeedbackItem } from "@/types/portal";
-
-// ---- Validation ----
-
-const CATEGORIES = [
-  { value: "FoodQuality", label: "Food Quality" },
-  { value: "Service", label: "Service" },
-  { value: "PortionSize", label: "Portion Size" },
-  { value: "Cleanliness", label: "Cleanliness" },
-  { value: "General", label: "General" },
-] as const;
-
-type CategoryValue = (typeof CATEGORIES)[number]["value"];
-
-const CATEGORY_VALUES = CATEGORIES.map((c) => c.value) as [
-  CategoryValue,
-  ...CategoryValue[],
-];
-
-const feedbackSchema = z.object({
-  student_id: z.number().optional(),
-  category: z.enum(CATEGORY_VALUES, { error: "Please select a category" }),
-  rating: z.number({ error: "Please select a rating" }).min(1).max(5),
-  message: z.string().min(10, "Message must be at least 10 characters"),
-});
-
-type FeedbackFormData = z.infer<typeof feedbackSchema>;
 
 // ---- Category badge ----
 
@@ -167,7 +147,7 @@ function FeedbackForm() {
     e.preventDefault();
     const result = feedbackSchema.safeParse(values);
     if (!result.success) {
-      setFieldErrors(result.error.flatten().fieldErrors);
+      setFieldErrors(z.flattenError(result.error).fieldErrors);
       return;
     }
     setFieldErrors({});
