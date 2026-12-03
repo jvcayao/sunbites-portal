@@ -20,7 +20,7 @@ import type { ApiError } from "@/types/auth";
 
 export function LoginScreen() {
   const router = useRouter();
-  const store = useAuthStore();
+  const login = useAuthStore((s) => s.login);
 
   const [values, setValues] = useState<Partial<LoginFormData>>({
     email: "",
@@ -32,7 +32,7 @@ export function LoginScreen() {
   const mutation = useMutation({
     mutationFn: authApi.login,
     onSuccess: ({ token, parent }) => {
-      store.login(token, parent);
+      login(token, parent);
       router.push("/dashboard");
     },
     onError: (error: ApiError) => {

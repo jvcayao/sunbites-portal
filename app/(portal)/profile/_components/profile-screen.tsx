@@ -29,7 +29,7 @@ import type { AuthParent } from "@/types/auth";
 
 function ProfileInfoSection({ profile }: { profile: AuthParent }) {
   const queryClient = useQueryClient();
-  const store = useAuthStore();
+  const updateParent = useAuthStore((s) => s.updateParent);
 
   const [values, setValues] = useState<ProfileFormData>({
     first_name: profile.first_name,
@@ -43,7 +43,7 @@ function ProfileInfoSection({ profile }: { profile: AuthParent }) {
     mutationFn: profileApi.update,
     onSuccess: (updated) => {
       toast.success("Profile updated.");
-      store.login(store.token!, updated);
+      updateParent(updated);
       queryClient.setQueryData(profileKeys.all, updated);
     },
     onError: (err: ApiError) => {
@@ -228,7 +228,7 @@ function ChangePasswordSection() {
 
 function ProfilePhotoSection({ profile }: { profile: AuthParent }) {
   const queryClient = useQueryClient();
-  const store = useAuthStore();
+  const updateParent = useAuthStore((s) => s.updateParent);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const mutation = useMutation({
@@ -239,7 +239,7 @@ function ProfilePhotoSection({ profile }: { profile: AuthParent }) {
         ...profile,
         profile_photo_url: result.profile_photo_url,
       };
-      store.login(store.token!, updatedProfile);
+      updateParent(updatedProfile);
       queryClient.setQueryData(profileKeys.all, updatedProfile);
     },
     onError: (err: ApiError) => {

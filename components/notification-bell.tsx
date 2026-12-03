@@ -50,7 +50,7 @@ export function NotificationBell({ className }: Props) {
   });
 
   useEffect(() => {
-    if (!echo || !parent) return;
+    if (!echo || !parent?.id) return;
     const channel = echo
       .private(`parents.${parent.id}`)
       .listen("PaymentReminderNotification", () => {
@@ -69,7 +69,7 @@ export function NotificationBell({ className }: Props) {
       channel.stopListening("PaymentReminderNotification");
       channel.stopListening("AnnouncementNotification");
     };
-  }, [echo, parent, queryClient]);
+  }, [echo, parent?.id, queryClient]);
 
   return (
     <>

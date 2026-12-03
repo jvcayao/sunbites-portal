@@ -23,7 +23,7 @@ const mockToastError = jest.mocked(toast.error);
 const mockToastSuccess = jest.mocked(toast.success);
 
 // ---------------------------------------------------------------------------
-// Auth store mock — mutable object so tests can assert `store.login` calls,
+// Auth store mock — mutable object so tests can assert `updateParent` calls,
 // same pattern as meal-plan/page.test.tsx.
 // ---------------------------------------------------------------------------
 
@@ -36,9 +36,6 @@ const mockAuthState = {
 };
 
 jest.mock("@/lib/store/auth", () => ({
-  // ProfileInfoSection/ProfilePhotoSection call useAuthStore() with no
-  // selector (they want the whole store), while other call sites pass a
-  // selector — support both shapes.
   useAuthStore: Object.assign(
     (sel?: (s: typeof mockAuthState) => unknown) =>
       sel ? sel(mockAuthState) : mockAuthState,
@@ -77,7 +74,7 @@ function mockProfileGet(body: AuthParent | null, status = 200) {
 beforeEach(() => {
   mockToastError.mockClear();
   mockToastSuccess.mockClear();
-  mockAuthState.login.mockClear();
+  mockAuthState.updateParent.mockClear();
   mockAuthState.parent = null;
   mockProfileGet(makeProfile());
 });
@@ -184,7 +181,7 @@ describe("ProfileInfoSection", () => {
     expectRenderFixture("info-validation-errors");
   });
 
-  it("submits the updated fields, calls store.login with the response, caches it, and shows a success toast", async () => {
+  it("submits the updated fields, calls updateParent with the response, caches it, and shows a success toast", async () => {
     const captured: { body: Record<string, unknown> | null } = { body: null };
     const updated = makeProfile({
       first_name: "Updated",
@@ -213,7 +210,7 @@ describe("ProfileInfoSection", () => {
       phone: "09171234567",
       address: "123 Main St",
     });
-    expect(mockAuthState.login).toHaveBeenCalledWith("test-token", updated);
+    expect(mockAuthState.updateParent).toHaveBeenCalledWith(updated);
     expectRenderFixture("info-update-success");
   });
 
@@ -477,8 +474,7 @@ describe("ProfilePhotoSection", () => {
       expect(mockToastSuccess).toHaveBeenCalledWith("Photo updated."),
     );
     expect(captured.hasPhoto).toBe(true);
-    expect(mockAuthState.login).toHaveBeenCalledWith(
-      "test-token",
+    expect(mockAuthState.updateParent).toHaveBeenCalledWith(
       expect.objectContaining({
         profile_photo_url: "https://sunbites.test/photos/new.jpg",
       }),
@@ -511,7 +507,7 @@ describe("ProfilePhotoSection", () => {
     await waitFor(() =>
       expect(mockToastError).toHaveBeenCalledWith("Upload rejected."),
     );
-    expect(mockAuthState.login).not.toHaveBeenCalled();
+    expect(mockAuthState.updateParent).not.toHaveBeenCalled();
   });
 
   it("does nothing when the file input changes with no file selected", async () => {
