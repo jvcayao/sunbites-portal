@@ -1,23 +1,21 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
-
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-import { SectionCard, FieldError, FormField } from "./pre-registration-form";
+import { SectionCard, FieldError, FormField } from "./form-primitives";
 
-import type { FormValues } from "./pre-registration-form";
+import type { FormValues } from "./types";
 
 interface PermissionsSectionProps {
   values: Pick<FormValues, "permissions_checked" | "signatory_name">;
-  setValues: Dispatch<SetStateAction<FormValues>>;
+  setField: <K extends keyof FormValues>(key: K, value: FormValues[K]) => void;
   fieldErrors: Record<string, string[]>;
 }
 
 export function PermissionsSection({
   values,
-  setValues,
+  setField,
   fieldErrors,
 }: PermissionsSectionProps) {
   return (
@@ -26,12 +24,7 @@ export function PermissionsSection({
         <input
           type="checkbox"
           checked={values.permissions_checked}
-          onChange={(e) =>
-            setValues((v) => ({
-              ...v,
-              permissions_checked: e.target.checked,
-            }))
-          }
+          onChange={(e) => setField("permissions_checked", e.target.checked)}
           className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
         />
         <span className="text-sm text-foreground">
@@ -51,9 +44,7 @@ export function PermissionsSection({
         <Input
           id="signatory_name"
           value={values.signatory_name}
-          onChange={(e) =>
-            setValues((v) => ({ ...v, signatory_name: e.target.value }))
-          }
+          onChange={(e) => setField("signatory_name", e.target.value)}
           placeholder="Type your full name as signature"
           aria-invalid={!!fieldErrors.signatory_name}
           className={cn(fieldErrors.signatory_name && "border-destructive")}

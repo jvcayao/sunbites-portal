@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { preRegistrationApi } from "@/lib/api/pre-registration";
 import {
   preRegistrationSchema,
@@ -22,35 +21,7 @@ import { PermissionsSection } from "./permissions-section";
 
 import type { Branch } from "@/types/pre-registration";
 import type { ApiError } from "@/types/auth";
-
-export type ContactField = {
-  full_name: string;
-  relationship: string;
-  phone: string;
-  address: string;
-  email: string;
-  is_primary: boolean;
-};
-
-export type FormValues = {
-  branch_id: number | null;
-  first_name: string;
-  last_name: string;
-  student_number: string;
-  grade_level: string;
-  section: string;
-  birthday: string;
-  enrollment_type: "subscription" | "non_subscription";
-  allergies: string;
-  notes: string;
-  subscription_start_month: string;
-  subscription_start_year: number | null;
-  subscription_end_month: string;
-  subscription_end_year: number | null;
-  signatory_name: string;
-  permissions_checked: boolean;
-  contacts: ContactField[];
-};
+import type { ContactField, FormValues } from "./types";
 
 const DEFAULT_CONTACT: ContactField = {
   full_name: "",
@@ -81,71 +52,6 @@ const INITIAL_VALUES: FormValues = {
   contacts: [{ ...DEFAULT_CONTACT, is_primary: true }],
 };
 
-// ---------------------------------------------------------------------------
-// Sub-components
-// ---------------------------------------------------------------------------
-
-export function SectionCard({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-      <h2 className="text-xs font-extrabold uppercase tracking-wider text-primary border-b border-border pb-2">
-        {title}
-      </h2>
-      {children}
-    </div>
-  );
-}
-
-export function FieldError({ message }: { message?: string }) {
-  if (!message) return null;
-  return (
-    <p
-      role="alert"
-      className="mt-1 flex items-center gap-1 text-xs text-destructive"
-    >
-      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-      {message}
-    </p>
-  );
-}
-
-export function FormField({
-  label,
-  htmlFor,
-  required,
-  error,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  required?: boolean;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={htmlFor}>
-        {label}
-        {required && <span className="ml-0.5 text-destructive">*</span>}
-      </Label>
-      {children}
-      <FieldError message={error} />
-    </div>
-  );
-}
-
-export const SELECT_CLASSES =
-  "flex h-9 w-full rounded-md border border-border bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
-
-export const TEXTAREA_CLASSES =
-  "flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
-
 export function PreRegistrationForm() {
   const { executeRecaptcha } = useGoogleReCaptcha();
 
@@ -168,6 +74,10 @@ export function PreRegistrationForm() {
       .catch(() => setBranches([]))
       .finally(() => setBranchesLoading(false));
   }, []);
+
+  function setField<K extends keyof FormValues>(key: K, value: FormValues[K]) {
+    setValues((v) => ({ ...v, [key]: value }));
+  }
 
   function setContact(
     index: number,
@@ -195,100 +105,97 @@ export function PreRegistrationForm() {
     }));
   }
 
-  const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      setServerError(null);
-      setFieldErrors({});
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setServerError(null);
+    setFieldErrors({});
 
-      if (!executeRecaptcha) {
-        setServerError("reCAPTCHA not ready. Please wait and try again.");
-        return;
-      }
+    if (!executeRecaptcha) {
+      setServerError("reCAPTCHA not ready. Please wait and try again.");
+      return;
+    }
 
-      const schemaData: Partial<PreRegistrationFormData> = {
-        branch_id: values.branch_id ?? 0,
-        first_name: values.first_name,
-        last_name: values.last_name,
-        student_number: values.student_number || undefined,
-        grade_level: values.grade_level,
-        section: values.section || undefined,
-        birthday: values.birthday,
-        enrollment_type: values.enrollment_type,
-        allergies: values.allergies || undefined,
-        notes: values.notes || undefined,
-        signatory_name: values.signatory_name,
-        acknowledged_at: new Date().toISOString(),
-        contacts: values.contacts.map((c) => ({
-          full_name: c.full_name,
-          relationship: c.relationship,
-          phone: c.phone,
-          address: c.address,
-          email: c.email || undefined,
-          is_primary: c.is_primary,
-        })),
-      };
+    const schemaData: Partial<PreRegistrationFormData> = {
+      branch_id: values.branch_id ?? 0,
+      first_name: values.first_name,
+      last_name: values.last_name,
+      student_number: values.student_number || undefined,
+      grade_level: values.grade_level,
+      section: values.section || undefined,
+      birthday: values.birthday,
+      enrollment_type: values.enrollment_type,
+      allergies: values.allergies || undefined,
+      notes: values.notes || undefined,
+      signatory_name: values.signatory_name,
+      acknowledged_at: new Date().toISOString(),
+      contacts: values.contacts.map((c) => ({
+        full_name: c.full_name,
+        relationship: c.relationship,
+        phone: c.phone,
+        address: c.address,
+        email: c.email || undefined,
+        is_primary: c.is_primary,
+      })),
+    };
 
-      if (values.enrollment_type === "subscription") {
-        schemaData.subscription_start_month =
-          values.subscription_start_month as typeof schemaData.subscription_start_month;
-        schemaData.subscription_start_year =
-          values.subscription_start_year ?? undefined;
-        schemaData.subscription_end_month =
-          values.subscription_end_month as typeof schemaData.subscription_end_month;
-        schemaData.subscription_end_year =
-          values.subscription_end_year ?? undefined;
-      }
+    if (values.enrollment_type === "subscription") {
+      schemaData.subscription_start_month =
+        values.subscription_start_month as typeof schemaData.subscription_start_month;
+      schemaData.subscription_start_year =
+        values.subscription_start_year ?? undefined;
+      schemaData.subscription_end_month =
+        values.subscription_end_month as typeof schemaData.subscription_end_month;
+      schemaData.subscription_end_year =
+        values.subscription_end_year ?? undefined;
+    }
 
-      const result = preRegistrationSchema.safeParse(schemaData);
-      if (!result.success) {
-        const flat = z.flattenError(result.error);
-        const errors: Record<string, string[]> = {
-          ...flat.fieldErrors,
-        } as Record<string, string[]>;
-        result.error.issues.forEach((issue) => {
-          const path = issue.path.join(".");
-          if (path && !errors[path]) {
-            errors[path] = [issue.message];
-          }
-        });
-        setFieldErrors(errors);
-        return;
-      }
+    const result = preRegistrationSchema.safeParse(schemaData);
+    if (!result.success) {
+      const flat = z.flattenError(result.error);
+      const errors: Record<string, string[]> = {
+        ...flat.fieldErrors,
+      } as Record<string, string[]>;
+      result.error.issues.forEach((issue) => {
+        const path = issue.path.join(".");
+        if (path && !errors[path]) {
+          errors[path] = [issue.message];
+        }
+      });
+      setFieldErrors(errors);
+      return;
+    }
 
-      if (!values.permissions_checked) {
-        setFieldErrors({
-          permissions_checked: ["You must accept the terms before submitting."],
-        });
-        return;
-      }
+    if (!values.permissions_checked) {
+      setFieldErrors({
+        permissions_checked: ["You must accept the terms before submitting."],
+      });
+      return;
+    }
 
-      setSubmitting(true);
-      try {
-        const token = await executeRecaptcha("pre_registration");
+    setSubmitting(true);
+    try {
+      const token = await executeRecaptcha("pre_registration");
 
-        await preRegistrationApi.submit({
-          ...result.data,
-          recaptcha_token: token,
-          website: honeypot,
-          student_number: result.data.student_number || undefined,
-          section: result.data.section || undefined,
-          allergies: result.data.allergies || undefined,
-          notes: result.data.notes || undefined,
-        });
+      await preRegistrationApi.submit({
+        ...result.data,
+        recaptcha_token: token,
+        website: honeypot,
+        student_number: result.data.student_number || undefined,
+        section: result.data.section || undefined,
+        allergies: result.data.allergies || undefined,
+        notes: result.data.notes || undefined,
+      });
 
-        setSubmitted(true);
-      } catch (err) {
-        const apiError = err as ApiError;
-        setServerError(
-          apiError.message ?? "Something went wrong. Please try again.",
-        );
-      } finally {
-        setSubmitting(false);
-      }
-    },
-    [executeRecaptcha, values, honeypot],
-  );
+      setSubmitted(true);
+    } catch (err) {
+      const apiError = err as ApiError;
+      setServerError(
+        apiError.message ?? "Something went wrong. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // Success state
@@ -361,35 +268,50 @@ export function PreRegistrationForm() {
       <BranchSection
         branches={branches}
         branchesLoading={branchesLoading}
-        values={values}
-        setValues={setValues}
+        values={{ branch_id: values.branch_id }}
+        setField={setField}
         fieldErrors={fieldErrors}
       />
 
       {/* Section 2: Enrollment Type */}
       <EnrollmentTypeSection
-        values={values}
-        setValues={setValues}
+        values={{ enrollment_type: values.enrollment_type }}
+        setField={setField}
         fieldErrors={fieldErrors}
       />
 
       {/* Section 3: Student Information */}
       <StudentInfoSection
-        values={values}
-        setValues={setValues}
+        values={{
+          first_name: values.first_name,
+          last_name: values.last_name,
+          grade_level: values.grade_level,
+          section: values.section,
+          birthday: values.birthday,
+          student_number: values.student_number,
+          allergies: values.allergies,
+          notes: values.notes,
+        }}
+        setField={setField}
         fieldErrors={fieldErrors}
       />
 
       {/* Section 4: Subscription Period (conditional) */}
       <SubscriptionPeriodSection
-        values={values}
-        setValues={setValues}
+        values={{
+          enrollment_type: values.enrollment_type,
+          subscription_start_month: values.subscription_start_month,
+          subscription_start_year: values.subscription_start_year,
+          subscription_end_month: values.subscription_end_month,
+          subscription_end_year: values.subscription_end_year,
+        }}
+        setField={setField}
         fieldErrors={fieldErrors}
       />
 
       {/* Section 5: Parent/Guardian Contacts */}
       <ContactsSection
-        values={values}
+        values={{ contacts: values.contacts }}
         fieldErrors={fieldErrors}
         setContact={setContact}
         addContact={addContact}
@@ -398,8 +320,11 @@ export function PreRegistrationForm() {
 
       {/* Section 6: Permissions & Acknowledgement */}
       <PermissionsSection
-        values={values}
-        setValues={setValues}
+        values={{
+          permissions_checked: values.permissions_checked,
+          signatory_name: values.signatory_name,
+        }}
+        setField={setField}
         fieldErrors={fieldErrors}
       />
 

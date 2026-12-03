@@ -1,16 +1,10 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
-
 import { cn } from "@/lib/utils";
 
-import {
-  SectionCard,
-  FormField,
-  SELECT_CLASSES,
-} from "./pre-registration-form";
+import { SectionCard, FormField, SELECT_CLASSES } from "./form-primitives";
 
-import type { FormValues } from "./pre-registration-form";
+import type { FormValues } from "./types";
 
 const SCHOOL_MONTHS = [
   { value: "june", label: "June" },
@@ -37,13 +31,13 @@ interface SubscriptionPeriodSectionProps {
     | "subscription_end_month"
     | "subscription_end_year"
   >;
-  setValues: Dispatch<SetStateAction<FormValues>>;
+  setField: <K extends keyof FormValues>(key: K, value: FormValues[K]) => void;
   fieldErrors: Record<string, string[]>;
 }
 
 export function SubscriptionPeriodSection({
   values,
-  setValues,
+  setField,
   fieldErrors,
 }: SubscriptionPeriodSectionProps) {
   if (values.enrollment_type !== "subscription") {
@@ -67,10 +61,7 @@ export function SubscriptionPeriodSection({
             id="sub_start_month"
             value={values.subscription_start_month}
             onChange={(e) =>
-              setValues((v) => ({
-                ...v,
-                subscription_start_month: e.target.value,
-              }))
+              setField("subscription_start_month", e.target.value)
             }
             className={cn(
               SELECT_CLASSES,
@@ -96,12 +87,10 @@ export function SubscriptionPeriodSection({
             id="sub_start_year"
             value={values.subscription_start_year ?? ""}
             onChange={(e) =>
-              setValues((v) => ({
-                ...v,
-                subscription_start_year: e.target.value
-                  ? Number(e.target.value)
-                  : null,
-              }))
+              setField(
+                "subscription_start_year",
+                e.target.value ? Number(e.target.value) : null,
+              )
             }
             className={cn(
               SELECT_CLASSES,
@@ -126,12 +115,7 @@ export function SubscriptionPeriodSection({
           <select
             id="sub_end_month"
             value={values.subscription_end_month}
-            onChange={(e) =>
-              setValues((v) => ({
-                ...v,
-                subscription_end_month: e.target.value,
-              }))
-            }
+            onChange={(e) => setField("subscription_end_month", e.target.value)}
             className={cn(
               SELECT_CLASSES,
               fieldErrors.subscription_end_month && "border-destructive",
@@ -156,12 +140,10 @@ export function SubscriptionPeriodSection({
             id="sub_end_year"
             value={values.subscription_end_year ?? ""}
             onChange={(e) =>
-              setValues((v) => ({
-                ...v,
-                subscription_end_year: e.target.value
-                  ? Number(e.target.value)
-                  : null,
-              }))
+              setField(
+                "subscription_end_year",
+                e.target.value ? Number(e.target.value) : null,
+              )
             }
             className={cn(
               SELECT_CLASSES,

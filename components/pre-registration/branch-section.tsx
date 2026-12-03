@@ -1,20 +1,18 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
-
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-import { SectionCard, FieldError } from "./pre-registration-form";
+import { SectionCard, FieldError } from "./form-primitives";
 
-import type { FormValues } from "./pre-registration-form";
+import type { FormValues } from "./types";
 import type { Branch } from "@/types/pre-registration";
 
 interface BranchSectionProps {
   branches: Branch[];
   branchesLoading: boolean;
   values: Pick<FormValues, "branch_id">;
-  setValues: Dispatch<SetStateAction<FormValues>>;
+  setField: <K extends keyof FormValues>(key: K, value: FormValues[K]) => void;
   fieldErrors: Record<string, string[]>;
 }
 
@@ -22,7 +20,7 @@ export function BranchSection({
   branches,
   branchesLoading,
   values,
-  setValues,
+  setField,
   fieldErrors,
 }: BranchSectionProps) {
   return (
@@ -39,7 +37,7 @@ export function BranchSection({
             <button
               key={branch.id}
               type="button"
-              onClick={() => setValues((v) => ({ ...v, branch_id: branch.id }))}
+              onClick={() => setField("branch_id", branch.id)}
               className={cn(
                 "rounded-lg border p-3 text-left text-sm transition-colors",
                 values.branch_id === branch.id

@@ -1,7 +1,5 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
-
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -10,9 +8,9 @@ import {
   FormField,
   SELECT_CLASSES,
   TEXTAREA_CLASSES,
-} from "./pre-registration-form";
+} from "./form-primitives";
 
-import type { FormValues } from "./pre-registration-form";
+import type { FormValues } from "./types";
 
 const GRADE_LEVELS = [
   "Nursery",
@@ -44,13 +42,13 @@ interface StudentInfoSectionProps {
     | "allergies"
     | "notes"
   >;
-  setValues: Dispatch<SetStateAction<FormValues>>;
+  setField: <K extends keyof FormValues>(key: K, value: FormValues[K]) => void;
   fieldErrors: Record<string, string[]>;
 }
 
 export function StudentInfoSection({
   values,
-  setValues,
+  setField,
   fieldErrors,
 }: StudentInfoSectionProps) {
   return (
@@ -65,9 +63,7 @@ export function StudentInfoSection({
           <Input
             id="first_name"
             value={values.first_name}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, first_name: e.target.value }))
-            }
+            onChange={(e) => setField("first_name", e.target.value)}
             aria-invalid={!!fieldErrors.first_name}
             className={cn(fieldErrors.first_name && "border-destructive")}
           />
@@ -82,9 +78,7 @@ export function StudentInfoSection({
           <Input
             id="last_name"
             value={values.last_name}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, last_name: e.target.value }))
-            }
+            onChange={(e) => setField("last_name", e.target.value)}
             aria-invalid={!!fieldErrors.last_name}
             className={cn(fieldErrors.last_name && "border-destructive")}
           />
@@ -101,9 +95,7 @@ export function StudentInfoSection({
           <select
             id="grade_level"
             value={values.grade_level}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, grade_level: e.target.value }))
-            }
+            onChange={(e) => setField("grade_level", e.target.value)}
             className={cn(
               SELECT_CLASSES,
               fieldErrors.grade_level && "border-destructive",
@@ -126,9 +118,7 @@ export function StudentInfoSection({
           <Input
             id="section"
             value={values.section}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, section: e.target.value }))
-            }
+            onChange={(e) => setField("section", e.target.value)}
             placeholder="e.g. Sampaguita"
           />
         </FormField>
@@ -146,9 +136,7 @@ export function StudentInfoSection({
             type="date"
             value={values.birthday}
             max={new Date().toISOString().split("T")[0]}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, birthday: e.target.value }))
-            }
+            onChange={(e) => setField("birthday", e.target.value)}
             aria-invalid={!!fieldErrors.birthday}
             className={cn(fieldErrors.birthday && "border-destructive")}
           />
@@ -162,9 +150,7 @@ export function StudentInfoSection({
           <Input
             id="student_number"
             value={values.student_number}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, student_number: e.target.value }))
-            }
+            onChange={(e) => setField("student_number", e.target.value)}
             placeholder="e.g. SB-2024-001"
           />
         </FormField>
@@ -178,9 +164,7 @@ export function StudentInfoSection({
         <textarea
           id="allergies"
           value={values.allergies}
-          onChange={(e) =>
-            setValues((v) => ({ ...v, allergies: e.target.value }))
-          }
+          onChange={(e) => setField("allergies", e.target.value)}
           rows={2}
           placeholder="List any known allergies or dietary restrictions"
           className={TEXTAREA_CLASSES}
@@ -191,7 +175,7 @@ export function StudentInfoSection({
         <textarea
           id="notes"
           value={values.notes}
-          onChange={(e) => setValues((v) => ({ ...v, notes: e.target.value }))}
+          onChange={(e) => setField("notes", e.target.value)}
           rows={2}
           placeholder="Any additional information for the canteen staff"
           className={TEXTAREA_CLASSES}

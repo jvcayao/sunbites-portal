@@ -1,22 +1,20 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
-
 import { cn } from "@/lib/utils";
 
-import { SectionCard, FieldError } from "./pre-registration-form";
+import { SectionCard, FieldError } from "./form-primitives";
 
-import type { FormValues } from "./pre-registration-form";
+import type { FormValues } from "./types";
 
 interface EnrollmentTypeSectionProps {
   values: Pick<FormValues, "enrollment_type">;
-  setValues: Dispatch<SetStateAction<FormValues>>;
+  setField: <K extends keyof FormValues>(key: K, value: FormValues[K]) => void;
   fieldErrors: Record<string, string[]>;
 }
 
 export function EnrollmentTypeSection({
   values,
-  setValues,
+  setField,
   fieldErrors,
 }: EnrollmentTypeSectionProps) {
   return (
@@ -37,9 +35,7 @@ export function EnrollmentTypeSection({
           <button
             key={opt.value}
             type="button"
-            onClick={() =>
-              setValues((v) => ({ ...v, enrollment_type: opt.value }))
-            }
+            onClick={() => setField("enrollment_type", opt.value)}
             className={cn(
               "rounded-lg border p-4 text-left transition-colors",
               values.enrollment_type === opt.value

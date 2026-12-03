@@ -9,9 +9,9 @@ import {
   FieldError,
   FormField,
   SELECT_CLASSES,
-} from "./pre-registration-form";
+} from "./form-primitives";
 
-import type { ContactField, FormValues } from "./pre-registration-form";
+import type { ContactField, FormValues } from "./types";
 
 const RELATIONSHIPS = [
   "Mother",
