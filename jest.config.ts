@@ -28,7 +28,12 @@ const config: Config = {
     "!components/ui/**",
   ],
   coverageThreshold: {
-    global: { branches: 80, functions: 45, lines: 48, statements: 48 },
+    global: {
+      branches: 93.75,
+      functions: 87.65,
+      lines: 97.35,
+      statements: 97.35,
+    },
   },
   // Render fixtures and the faked-clock sweep pin Date before any module loads (design §6.2, D-10).
   ...(process.env.RENDER_FIXTURES || process.env.TEST_CLOCK
