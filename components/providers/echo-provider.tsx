@@ -18,7 +18,11 @@ interface EchoProviderProps {
 
 export function EchoProvider({ children }: EchoProviderProps) {
   const token = useAuthStore((s) => s.token);
-  const echo = useSyncExternalStore(echoStore.subscribe, echoStore.getSnapshot);
+  const echo = useSyncExternalStore(
+    echoStore.subscribe,
+    echoStore.getSnapshot,
+    () => null,
+  );
 
   useEffect(() => {
     if (!token) return;
