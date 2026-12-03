@@ -10,6 +10,7 @@ import { formatDate, formatPHP } from "@/lib/format";
 import { FilterPills } from "./filter-pills";
 
 import type { ActivityItem } from "@/types/portal";
+import type { ActivityMethodFilter, TimeFilter } from "@/lib/queries/students";
 
 const METHOD_PILLS = [
   { value: "all", label: "All" },
@@ -56,8 +57,8 @@ function OrderRow({ item }: { item: ActivityItem }) {
 }
 
 export function OrderHistoryTab({ studentId }: OrderHistoryTabProps) {
-  const [methodFilter, setMethodFilter] = useState("all");
-  const [timeFilter, setTimeFilter] = useState("all");
+  const [methodFilter, setMethodFilter] = useState<ActivityMethodFilter>("all");
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>("all");
   const [page, setPage] = useState(1);
   const perPage = 15;
 
@@ -66,12 +67,12 @@ export function OrderHistoryTab({ studentId }: OrderHistoryTabProps) {
   );
 
   function handleMethodChange(value: string) {
-    setMethodFilter(value);
+    setMethodFilter(value as ActivityMethodFilter);
     setPage(1);
   }
 
   function handleTimeChange(value: string) {
-    setTimeFilter(value);
+    setTimeFilter(value as TimeFilter);
     setPage(1);
   }
 

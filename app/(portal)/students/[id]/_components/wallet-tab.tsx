@@ -15,6 +15,7 @@ import { FilterPills } from "./filter-pills";
 
 import type { ApiError } from "@/types/auth";
 import type { Transaction } from "@/types/portal";
+import type { TimeFilter, WalletTypeFilter } from "@/lib/queries/students";
 
 const TYPE_PILLS = [
   { value: "all", label: "All" },
@@ -59,8 +60,8 @@ export function WalletTab({ studentId }: WalletTabProps) {
   const queryClient = useQueryClient();
   const [alertDraft, setAlertDraft] = useState<string>("");
   const [alertEditing, setAlertEditing] = useState(false);
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [timeFilter, setTimeFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState<WalletTypeFilter>("all");
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>("all");
   const [page, setPage] = useState(1);
 
   const { data, isLoading, error } = useQuery(
@@ -96,12 +97,12 @@ export function WalletTab({ studentId }: WalletTabProps) {
   }
 
   function handleTypeChange(value: string) {
-    setTypeFilter(value);
+    setTypeFilter(value as WalletTypeFilter);
     setPage(1);
   }
 
   function handleTimeChange(value: string) {
-    setTimeFilter(value);
+    setTimeFilter(value as TimeFilter);
     setPage(1);
   }
 

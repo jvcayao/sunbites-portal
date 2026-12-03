@@ -21,10 +21,9 @@ export function SpendingInsights({ students }: Props) {
   const activeStudent = students[activeIndex];
   const color = STUDENT_COLORS[activeIndex] ?? "#6B7280";
 
-  const { data, isLoading, error } = useQuery({
-    ...studentQueries.spendingSummary(activeStudent?.id),
-    enabled: students.length > 0,
-  });
+  const { data, isLoading, error } = useQuery(
+    studentQueries.spendingSummary(activeStudent?.id),
+  );
 
   if (!students.length) {
     return null;
