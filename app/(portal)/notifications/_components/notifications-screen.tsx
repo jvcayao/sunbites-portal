@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { NotificationDetailSheet } from "@/components/notification-detail-sheet";
 import { notificationApi } from "@/lib/api/notifications";
 import { useDeleteNotification } from "@/hooks/use-delete-notification";
+import { useMarkAllNotificationsRead } from "@/hooks/use-mark-all-notifications-read";
 import { useMarkNotificationRead } from "@/hooks/use-mark-notification-read";
 import {
   notificationKeys,
@@ -53,34 +54,24 @@ export function NotificationsScreen() {
   const unreadCount = countData?.count ?? 0;
   const notifications = data?.data ?? [];
 
-  function invalidateAll() {
-    queryClient.invalidateQueries({ queryKey: notificationKeys.all });
-    queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount });
-  }
-
-  const markReadMutation = useMarkNotificationRead([
-    notificationKeys.all,
-    notificationKeys.unreadCount,
-  ]);
+  const markReadMutation = useMarkNotificationRead();
 
   const deleteMutation = useDeleteNotification({
-    invalidateKeys: [notificationKeys.all, notificationKeys.unreadCount],
     showErrorToast: true,
     onSettled: () => setSelectedNotification(null),
   });
 
-  const markAllReadMutation = useMutation({
-    mutationFn: () => notificationApi.markAllRead(),
-    onSuccess: () => {
-      invalidateAll();
-      toast.success("All notifications marked as read.");
-    },
+  const markAllReadMutation = useMarkAllNotificationsRead({
+    showSuccessToast: true,
   });
 
   const clearAllMutation = useMutation({
     mutationFn: () => notificationApi.clearAll(),
     onSuccess: () => {
-      invalidateAll();
+      queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+      queryClient.invalidateQueries({
+        queryKey: notificationKeys.unreadCount,
+      });
       setClearDialogOpen(false);
       toast.success("All notifications cleared.");
     },

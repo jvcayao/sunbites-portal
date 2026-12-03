@@ -4,14 +4,12 @@ import { toast } from "sonner";
 import { notificationApi } from "@/lib/api/notifications";
 import { notificationKeys } from "@/lib/queries/notifications";
 
-import type { QueryKey } from "@tanstack/react-query";
 import type {
   NotificationListResponse,
   ParentNotification,
 } from "@/types/notification";
 
 interface UseDeleteNotificationOptions {
-  invalidateKeys: QueryKey[];
   /** notifications-screen.tsx only -- bell/panel fail silently, same as POS's F-44. */
   showErrorToast?: boolean;
   onSettled?: () => void;
@@ -19,10 +17,9 @@ interface UseDeleteNotificationOptions {
 
 /** Deletes a parent notification, with an optimistic update of the list cache. */
 export function useDeleteNotification({
-  invalidateKeys,
   showErrorToast,
   onSettled,
-}: UseDeleteNotificationOptions) {
+}: UseDeleteNotificationOptions = {}) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -51,9 +48,10 @@ export function useDeleteNotification({
       }
     },
     onSettled: () => {
-      invalidateKeys.forEach((key) =>
-        queryClient.invalidateQueries({ queryKey: key }),
-      );
+      queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+      queryClient.invalidateQueries({
+        queryKey: notificationKeys.unreadCount,
+      });
       onSettled?.();
     },
   });

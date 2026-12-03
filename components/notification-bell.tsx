@@ -46,7 +46,6 @@ export function NotificationBell({ className }: Props) {
   const unreadCount = data?.count ?? 0;
 
   const deleteMutation = useDeleteNotification({
-    invalidateKeys: [notificationKeys.all, notificationKeys.unreadCount],
     onSettled: () => setSelectedNotification(null),
   });
 

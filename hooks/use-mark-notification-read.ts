@@ -3,14 +3,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { notificationApi } from "@/lib/api/notifications";
 import { notificationKeys } from "@/lib/queries/notifications";
 
-import type { QueryKey } from "@tanstack/react-query";
 import type {
   NotificationListResponse,
   ParentNotification,
 } from "@/types/notification";
 
 /** Marks a parent notification read, with an optimistic update of the list cache. */
-export function useMarkNotificationRead(invalidateKeys: QueryKey[]) {
+export function useMarkNotificationRead() {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -38,9 +37,10 @@ export function useMarkNotificationRead(invalidateKeys: QueryKey[]) {
       if (ctx?.prev) queryClient.setQueryData(notificationKeys.all, ctx.prev);
     },
     onSettled: () => {
-      invalidateKeys.forEach((key) =>
-        queryClient.invalidateQueries({ queryKey: key }),
-      );
+      queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+      queryClient.invalidateQueries({
+        queryKey: notificationKeys.unreadCount,
+      });
     },
   });
 }

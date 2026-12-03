@@ -2,16 +2,13 @@
 
 import { Bell, CheckCheck } from "lucide-react";
 import Link from "next/link";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import { NotificationItem } from "@/components/notification-item";
-import { notificationApi } from "@/lib/api/notifications";
 import { useDeleteNotification } from "@/hooks/use-delete-notification";
+import { useMarkAllNotificationsRead } from "@/hooks/use-mark-all-notifications-read";
 import { useMarkNotificationRead } from "@/hooks/use-mark-notification-read";
-import {
-  notificationKeys,
-  notificationQueries,
-} from "@/lib/queries/notifications";
+import { notificationQueries } from "@/lib/queries/notifications";
 import { groupByDate } from "@/lib/relative-time";
 
 import type { ParentNotification } from "@/types/notification";
@@ -23,8 +20,6 @@ export function NotificationPanel({
   onClose: () => void;
   onItemSelect: (n: ParentNotification) => void;
 }) {
-  const queryClient = useQueryClient();
-
   const { data: listData, isLoading } = useQuery(notificationQueries.list());
 
   const { data: countData } = useQuery(notificationQueries.unreadCount());
@@ -32,24 +27,11 @@ export function NotificationPanel({
   const unreadCount = countData?.count ?? 0;
   const notifications = listData?.data ?? [];
 
-  function invalidateAll() {
-    queryClient.invalidateQueries({ queryKey: notificationKeys.all });
-    queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount });
-  }
+  const markReadMutation = useMarkNotificationRead();
 
-  const markReadMutation = useMarkNotificationRead([
-    notificationKeys.all,
-    notificationKeys.unreadCount,
-  ]);
+  const deleteMutation = useDeleteNotification();
 
-  const deleteMutation = useDeleteNotification({
-    invalidateKeys: [notificationKeys.all, notificationKeys.unreadCount],
-  });
-
-  const markAllReadMutation = useMutation({
-    mutationFn: () => notificationApi.markAllRead(),
-    onSuccess: () => invalidateAll(),
-  });
+  const markAllReadMutation = useMarkAllNotificationsRead();
 
   function handleOpen(n: ParentNotification) {
     if (n.read_at === null) {
