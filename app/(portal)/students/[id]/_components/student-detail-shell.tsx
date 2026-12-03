@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +8,7 @@ import { ChevronLeft } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { studentKeys, studentQueries } from "@/lib/queries/students";
-import { useAuthStore } from "@/lib/store/auth";
+import { useSyncSubscriptionFlag } from "@/hooks/use-sync-subscription-flag";
 import { cn } from "@/lib/utils";
 
 import { StudentHeader } from "./student-header";
@@ -55,19 +55,7 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
 
   const { data: studentsData, isLoading } = useQuery(studentQueries.list());
 
-  const updateParent = useAuthStore((s) => s.updateParent);
-  const parent = useAuthStore((s) => s.parent);
-
-  useEffect(() => {
-    const students = studentsData?.data;
-    if (!students || !parent) return;
-    const hasSubscription = students.some(
-      (s) => s.student_type === "subscription",
-    );
-    if (parent.has_subscription_student !== hasSubscription) {
-      updateParent({ ...parent, has_subscription_student: hasSubscription });
-    }
-  }, [studentsData, parent, updateParent]);
+  useSyncSubscriptionFlag(studentsData?.data);
 
   const student = studentsData?.data.find((s) => s.id === studentId);
   const isSubscription = student?.student_type === "subscription";

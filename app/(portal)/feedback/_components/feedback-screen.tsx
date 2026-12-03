@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -13,8 +13,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { feedbackApi } from "@/lib/api/portal";
 import { feedbackKeys, feedbackQueries } from "@/lib/queries/feedback";
 import { studentQueries } from "@/lib/queries/students";
+import { useSyncSubscriptionFlag } from "@/hooks/use-sync-subscription-flag";
 import { formatDate } from "@/lib/format";
-import { useAuthStore } from "@/lib/store/auth";
 import { cn } from "@/lib/utils";
 import {
   CATEGORIES,
@@ -102,20 +102,7 @@ function FeedbackForm() {
   const queryClient = useQueryClient();
   const { data: studentsData } = useQuery(studentQueries.list());
 
-  // Keep has_subscription_student flag accurate after staff enrollment changes.
-  const updateParent = useAuthStore((s) => s.updateParent);
-  const parent = useAuthStore((s) => s.parent);
-
-  useEffect(() => {
-    const students = studentsData?.data;
-    if (!students || !parent) return;
-    const hasSubscription = students.some(
-      (s) => s.student_type === "subscription",
-    );
-    if (parent.has_subscription_student !== hasSubscription) {
-      updateParent({ ...parent, has_subscription_student: hasSubscription });
-    }
-  }, [studentsData, parent, updateParent]);
+  useSyncSubscriptionFlag(studentsData?.data);
 
   const [values, setValues] = useState<Partial<FeedbackFormData>>({
     student_id: undefined,

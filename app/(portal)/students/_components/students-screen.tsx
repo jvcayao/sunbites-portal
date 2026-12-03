@@ -1,16 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
-
-import { useAuthStore } from "@/lib/store/auth";
 
 import { EnrollmentStatusBadge } from "@/components/enrollment-status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { studentQueries } from "@/lib/queries/students";
+import { useSyncSubscriptionFlag } from "@/hooks/use-sync-subscription-flag";
 import { formatPHP } from "@/lib/format";
 
 import type { StudentDetail } from "@/types/portal";
@@ -72,20 +70,7 @@ function StudentRow({ student }: { student: StudentDetail }) {
 export function StudentsScreen() {
   const { data, isLoading, error } = useQuery(studentQueries.list());
 
-  // Keep has_subscription_student flag accurate after staff enrollment changes.
-  const updateParent = useAuthStore((s) => s.updateParent);
-  const parent = useAuthStore((s) => s.parent);
-
-  useEffect(() => {
-    const students = data?.data;
-    if (!students || !parent) return;
-    const hasSubscription = students.some(
-      (s) => s.student_type === "subscription",
-    );
-    if (parent.has_subscription_student !== hasSubscription) {
-      updateParent({ ...parent, has_subscription_student: hasSubscription });
-    }
-  }, [data, parent, updateParent]);
+  useSyncSubscriptionFlag(data?.data);
 
   return (
     <div className="space-y-6">
