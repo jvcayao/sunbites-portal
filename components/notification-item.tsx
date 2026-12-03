@@ -1,7 +1,9 @@
 "use client";
+// The compiler memoizes relativeTime(notification.created_at) keyed only on
+// that timestamp, which never changes for a given notification -- freezing
+// the "5m ago" label forever instead of updating it (H33).
+"use no memo";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { CreditCard, Megaphone, MoreHorizontal } from "lucide-react";
 
 import {
@@ -21,9 +23,8 @@ interface NotificationItemProps {
   onDelete: (id: string) => void;
   isMarkingRead: boolean;
   isDeleting: boolean;
-  onNavigate?: () => void;
   variant?: "row" | "card";
-  onCardClick?: () => void;
+  onCardClick: () => void;
 }
 
 type NotifType = ParentNotification["type"];
@@ -138,30 +139,13 @@ export function NotificationItem({
   onDelete,
   isMarkingRead,
   isDeleting,
-  onNavigate,
   variant = "row",
   onCardClick,
 }: NotificationItemProps) {
-  const router = useRouter();
   const isUnread = notification.read_at === null;
-  const isAnnouncement =
-    notification.type === "App\\Notifications\\AnnouncementNotification";
-  const [expanded, setExpanded] = useState(false);
   const config = TYPE_CONFIG[notification.type];
   const title = getNotificationTitle(notification);
   const preview = getNotificationPreview(notification);
-
-  function handleClick() {
-    if (isUnread) {
-      onMarkRead(notification.id);
-    }
-    if (isAnnouncement) {
-      setExpanded((prev) => !prev);
-    } else {
-      router.push("/payments");
-      onNavigate?.();
-    }
-  }
 
   const actionsMenu = (
     <DropdownMenu>
@@ -210,8 +194,8 @@ export function NotificationItem({
           role="button"
           aria-label={title}
           tabIndex={0}
-          onKeyDown={(e) => e.key === "Enter" && (onCardClick ?? handleClick)()}
-          onClick={onCardClick ?? handleClick}
+          onKeyDown={(e) => e.key === "Enter" && onCardClick()}
+          onClick={onCardClick}
           className="flex items-start gap-3"
         >
           <span
@@ -253,11 +237,9 @@ export function NotificationItem({
                 {config.label}
               </span>
             </div>
-            {!expanded && (
-              <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                {preview}
-              </p>
-            )}
+            <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+              {preview}
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {relativeTime(notification.created_at)}
             </p>
@@ -267,18 +249,6 @@ export function NotificationItem({
             {actionsMenu}
           </div>
         </div>
-
-        {/* Inline accordion body (announcements only) */}
-        {isAnnouncement && expanded && (
-          <div
-            data-testid="announcement-body"
-            className="ml-12 mt-2 border-t border-border pt-2"
-          >
-            <p className="text-sm text-foreground">
-              {notification.data.message}
-            </p>
-          </div>
-        )}
       </div>
     );
   }
@@ -296,8 +266,8 @@ export function NotificationItem({
         role="button"
         aria-label={title}
         tabIndex={0}
-        onKeyDown={(e) => e.key === "Enter" && (onCardClick ?? handleClick)()}
-        onClick={onCardClick ?? handleClick}
+        onKeyDown={(e) => e.key === "Enter" && onCardClick()}
+        onClick={onCardClick}
         className="flex items-start gap-3"
       >
         {/* Unread dot */}
@@ -339,23 +309,11 @@ export function NotificationItem({
               {relativeTime(notification.created_at)}
             </span>
           </div>
-          {!expanded && (
-            <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-              {preview}
-            </p>
-          )}
+          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+            {preview}
+          </p>
         </div>
       </div>
-
-      {/* Inline accordion body (announcements only) */}
-      {isAnnouncement && expanded && (
-        <div
-          data-testid="announcement-body"
-          className="ml-[44px] mt-2 border-t pt-2"
-        >
-          <p className="text-sm text-foreground">{notification.data.message}</p>
-        </div>
-      )}
 
       {/* ··· hover menu */}
       <div

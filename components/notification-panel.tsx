@@ -128,7 +128,6 @@ export function NotificationPanel({
                     deleteMutation.isPending &&
                     deleteMutation.variables === n.id
                   }
-                  onNavigate={onClose}
                   onCardClick={() => handleOpen(n)}
                 />
               ))}

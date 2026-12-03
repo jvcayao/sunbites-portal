@@ -1,12 +1,7 @@
-import { render, screen, waitFor } from "@/__tests__/test-utils";
+import { render, screen } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 
 import { NotificationItem } from "./notification-item";
-
-const mockPush = jest.fn();
-jest.mock("next/navigation", () => ({
-  useRouter: () => ({ push: mockPush }),
-}));
 
 const announcementUnread = {
   id: "1",
@@ -49,12 +44,14 @@ describe("NotificationItem (Portal)", () => {
         onDelete={noop}
         isMarkingRead={false}
         isDeleting={false}
+        onCardClick={noop}
       />,
     );
     expect(screen.getByText("Holiday Notice")).toHaveClass("font-semibold");
   });
 
-  it("clicking announcement expands inline body instead of navigating", async () => {
+  it("clicking an announcement calls onCardClick", async () => {
+    const onCardClick = jest.fn();
     render(
       <NotificationItem
         notification={announcementUnread}
@@ -62,41 +59,17 @@ describe("NotificationItem (Portal)", () => {
         onDelete={noop}
         isMarkingRead={false}
         isDeleting={false}
+        onCardClick={onCardClick}
       />,
     );
     await userEvent.click(
       screen.getByRole("button", { name: /holiday notice/i }),
     );
-    await waitFor(() => {
-      expect(screen.getByText("School is closed on June 20.")).toBeVisible();
-    });
-    expect(mockPush).not.toHaveBeenCalled();
+    expect(onCardClick).toHaveBeenCalledTimes(1);
   });
 
-  it("clicking announcement again collapses the body", async () => {
-    render(
-      <NotificationItem
-        notification={announcementUnread}
-        onMarkRead={noop}
-        onDelete={noop}
-        isMarkingRead={false}
-        isDeleting={false}
-      />,
-    );
-    await userEvent.click(
-      screen.getByRole("button", { name: /holiday notice/i }),
-    );
-    await waitFor(() => screen.getByText("School is closed on June 20."));
-    await userEvent.click(
-      screen.getByRole("button", { name: /holiday notice/i }),
-    );
-    await waitFor(() => {
-      expect(screen.queryByTestId("announcement-body")).not.toBeInTheDocument();
-    });
-  });
-
-  it("renders payment reminder and navigates to /payments on click", async () => {
-    const onNavigate = jest.fn();
+  it("clicking a payment reminder calls onCardClick", async () => {
+    const onCardClick = jest.fn();
     render(
       <NotificationItem
         notification={paymentReminderUnread}
@@ -104,13 +77,12 @@ describe("NotificationItem (Portal)", () => {
         onDelete={noop}
         isMarkingRead={false}
         isDeleting={false}
-        onNavigate={onNavigate}
+        onCardClick={onCardClick}
       />,
     );
     await userEvent.click(
       screen.getByRole("button", { name: /payment reminder/i }),
     );
-    expect(mockPush).toHaveBeenCalledWith("/payments");
-    expect(onNavigate).toHaveBeenCalled();
+    expect(onCardClick).toHaveBeenCalledTimes(1);
   });
 });
