@@ -99,6 +99,16 @@ function makeFeedbackItem(overrides: Partial<FeedbackItem> = {}): FeedbackItem {
   };
 }
 
+/** The real create response omits admin_reply/replied_at (store() never sets them). */
+function asCreateResponse(
+  item: FeedbackItem,
+): Omit<FeedbackItem, "admin_reply" | "replied_at"> {
+  const clone: Partial<FeedbackItem> = { ...item };
+  delete clone.admin_reply;
+  delete clone.replied_at;
+  return clone as Omit<FeedbackItem, "admin_reply" | "replied_at">;
+}
+
 function makeMeta(total: number) {
   return { current_page: 1, last_page: 1, per_page: 20, total };
 }
@@ -266,7 +276,7 @@ describe("FeedbackPage", () => {
       server.use(
         http.post(`${API}/portal/feedback`, () => {
           submitCalled = true;
-          return HttpResponse.json(makeFeedbackItem());
+          return HttpResponse.json(asCreateResponse(makeFeedbackItem()));
         }),
       );
       const user = userEvent.setup();
@@ -328,7 +338,7 @@ describe("FeedbackPage", () => {
       server.use(
         http.post(`${API}/portal/feedback`, async ({ request }) => {
           captured.body = (await request.json()) as Record<string, unknown>;
-          return HttpResponse.json(makeFeedbackItem());
+          return HttpResponse.json(asCreateResponse(makeFeedbackItem()));
         }),
       );
 
@@ -489,7 +499,7 @@ describe("FeedbackPage", () => {
           makeFeedbackItem({
             message: "Food was cold.",
             admin_reply: "Sorry about that, we'll fix it.",
-            replied_at: "2026-03-06T09:00:00Z",
+            replied_at: "2026-03-06T09:00:00.000000Z",
           }),
         ],
         meta: makeMeta(1),
