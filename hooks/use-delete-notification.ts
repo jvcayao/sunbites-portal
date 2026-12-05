@@ -10,7 +10,6 @@ import type {
 } from "@/types/notification";
 
 interface UseDeleteNotificationOptions {
-  /** notifications-screen.tsx only -- bell/panel fail silently, same as POS's F-44. */
   showErrorToast?: boolean;
   onSettled?: () => void;
 }

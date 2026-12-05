@@ -29,7 +29,7 @@ export function NotificationPanel({
 
   const markReadMutation = useMarkNotificationRead();
 
-  const deleteMutation = useDeleteNotification();
+  const deleteMutation = useDeleteNotification({ showErrorToast: true });
 
   const markAllReadMutation = useMarkAllNotificationsRead();
 
