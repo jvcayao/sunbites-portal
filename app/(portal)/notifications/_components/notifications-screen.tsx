@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { NotificationDetailSheet } from "@/components/notification-detail-sheet";
 import { notificationApi } from "@/lib/api/notifications";
 import { useDeleteNotification } from "@/hooks/use-delete-notification";
+import { useLiveNotification } from "@/hooks/use-live-notification";
 import { useMarkAllNotificationsRead } from "@/hooks/use-mark-all-notifications-read";
 import { useMarkNotificationRead } from "@/hooks/use-mark-notification-read";
 import {
@@ -43,8 +44,9 @@ type Tab = "all" | "unread";
 export function NotificationsScreen() {
   const [activeTab, setActiveTab] = useState<Tab>("all");
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
-  const [selectedNotification, setSelectedNotification] =
-    useState<ParentNotification | null>(null);
+  const [selectedNotificationId, setSelectedNotificationId] = useState<
+    string | null
+  >(null);
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery(notificationQueries.list());
@@ -53,12 +55,16 @@ export function NotificationsScreen() {
 
   const unreadCount = countData?.count ?? 0;
   const notifications = data?.data ?? [];
+  const selectedNotification = useLiveNotification(
+    selectedNotificationId,
+    notifications,
+  );
 
   const markReadMutation = useMarkNotificationRead();
 
   const deleteMutation = useDeleteNotification({
     showErrorToast: true,
-    onSettled: () => setSelectedNotification(null),
+    onSettled: () => setSelectedNotificationId(null),
   });
 
   const markAllReadMutation = useMarkAllNotificationsRead({
@@ -78,7 +84,7 @@ export function NotificationsScreen() {
   });
 
   function handleOpen(notification: ParentNotification) {
-    setSelectedNotification(notification);
+    setSelectedNotificationId(notification.id);
     if (notification.read_at === null) {
       markReadMutation.mutate(notification.id);
     }
@@ -237,7 +243,7 @@ export function NotificationsScreen() {
       {/* Detail sheet */}
       <NotificationDetailSheet
         notification={selectedNotification}
-        onClose={() => setSelectedNotification(null)}
+        onClose={() => setSelectedNotificationId(null)}
         onDelete={(id) => deleteMutation.mutate(id)}
         isDeleting={
           deleteMutation.isPending &&

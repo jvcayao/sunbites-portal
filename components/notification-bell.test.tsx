@@ -144,6 +144,55 @@ describe("NotificationBell (Portal)", () => {
     );
   });
 
+  it("clears the stale 'Unread' badge in the detail sheet once the notification is marked read (F-47)", async () => {
+    // A mutable, server-like handler: unlike setupHandlers' static fixture,
+    // this reflects the mark-read PATCH on the next GET, the way the real
+    // backend does -- otherwise onSettled's refetch would clobber the
+    // optimistic update with the original unread fixture and mask the fix.
+    let items = [announcementFixture];
+    server.use(
+      http.get(`${API}/portal/notifications/unread-count`, () =>
+        HttpResponse.json({
+          count: items.filter((n) => n.read_at === null).length,
+        } satisfies { count: number }),
+      ),
+      http.get(`${API}/portal/notifications`, () =>
+        HttpResponse.json({
+          data: items,
+          meta: {
+            current_page: 1,
+            last_page: 1,
+            per_page: 20,
+            total: items.length,
+          },
+        } satisfies NotificationListResponse),
+      ),
+      http.patch(`${API}/portal/notifications/:id/read`, ({ params }) => {
+        items = items.map((n) =>
+          n.id === params.id
+            ? { ...n, read_at: "2026-07-01T05:00:00.000000Z" }
+            : n,
+        );
+        return HttpResponse.json({ message: "Marked as read." });
+      }),
+    );
+
+    render(<NotificationBell />);
+    await userEvent.click(
+      await screen.findByRole("button", { name: "1 unread notifications" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Canteen closure notice" }),
+    );
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText("Unread")).not.toBeInTheDocument();
+    });
+    // Still the same open sheet, not a close/reopen.
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
   it("shows an error toast when deleting from the detail sheet fails (F-45)", async () => {
     setupHandlers(1, [announcementFixture]);
     server.use(

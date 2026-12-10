@@ -18,7 +18,7 @@ export function NotificationPanel({
   onItemSelect,
 }: {
   onClose: () => void;
-  onItemSelect: (n: ParentNotification) => void;
+  onItemSelect: (id: string) => void;
 }) {
   const { data: listData, isLoading } = useQuery(notificationQueries.list());
 
@@ -37,7 +37,7 @@ export function NotificationPanel({
     if (n.read_at === null) {
       markReadMutation.mutate(n.id);
     }
-    onItemSelect(n);
+    onItemSelect(n.id);
   }
 
   const groups = groupByDate(notifications);

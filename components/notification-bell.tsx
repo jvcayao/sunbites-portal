@@ -13,14 +13,13 @@ import {
 } from "@/components/ui/popover";
 import { useEcho } from "@/components/providers/echo-provider";
 import { useDeleteNotification } from "@/hooks/use-delete-notification";
+import { useLiveNotification } from "@/hooks/use-live-notification";
 import {
   notificationKeys,
   notificationQueries,
 } from "@/lib/queries/notifications";
 import { useAuthStore } from "@/lib/store/auth";
 import { cn } from "@/lib/utils";
-
-import type { ParentNotification } from "@/types/notification";
 
 interface Props {
   className?: string;
@@ -32,8 +31,9 @@ interface Props {
 
 export function NotificationBell({ className }: Props) {
   const [open, setOpen] = useState(false);
-  const [selectedNotification, setSelectedNotification] =
-    useState<ParentNotification | null>(null);
+  const [selectedNotificationId, setSelectedNotificationId] = useState<
+    string | null
+  >(null);
   const queryClient = useQueryClient();
   const echo = useEcho();
   const parent = useAuthStore((s) => s.parent);
@@ -43,11 +43,17 @@ export function NotificationBell({ className }: Props) {
     enabled: !!parent,
   });
 
+  const { data: listData } = useQuery(notificationQueries.list());
+
   const unreadCount = data?.count ?? 0;
+  const selectedNotification = useLiveNotification(
+    selectedNotificationId,
+    listData?.data ?? [],
+  );
 
   const deleteMutation = useDeleteNotification({
     showErrorToast: true,
-    onSettled: () => setSelectedNotification(null),
+    onSettled: () => setSelectedNotificationId(null),
   });
 
   useEffect(() => {
@@ -104,8 +110,8 @@ export function NotificationBell({ className }: Props) {
         <PopoverContent className="w-[380px] p-0">
           <NotificationPanel
             onClose={() => setOpen(false)}
-            onItemSelect={(n) => {
-              setSelectedNotification(n);
+            onItemSelect={(id) => {
+              setSelectedNotificationId(id);
               setOpen(false);
             }}
           />
@@ -114,7 +120,7 @@ export function NotificationBell({ className }: Props) {
 
       <NotificationDetailSheet
         notification={selectedNotification}
-        onClose={() => setSelectedNotification(null)}
+        onClose={() => setSelectedNotificationId(null)}
         onDelete={(id) => deleteMutation.mutate(id)}
         isDeleting={
           deleteMutation.isPending &&

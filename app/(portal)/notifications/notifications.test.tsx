@@ -245,6 +245,56 @@ describe("NotificationsPage (Portal)", () => {
     });
   });
 
+  it("clears the stale 'Unread' badge in the detail sheet once the notification is marked read (F-47)", async () => {
+    // A mutable, server-like handler: unlike setupHandlers' static fixture,
+    // this reflects the mark-read PATCH on the next GET, the way the real
+    // backend does -- otherwise onSettled's refetch would clobber the
+    // optimistic update with the original unread fixture and mask the fix.
+    let notifications = [announcementFixture];
+    server.use(
+      http.get(`${API}/portal/notifications`, () =>
+        HttpResponse.json({
+          data: notifications,
+          meta: {
+            current_page: 1,
+            last_page: 1,
+            per_page: 20,
+            total: notifications.length,
+          },
+        } satisfies NotificationListResponse),
+      ),
+      http.get(`${API}/portal/notifications/unread-count`, () =>
+        HttpResponse.json({
+          count: notifications.filter((n) => n.read_at === null).length,
+        } satisfies { count: number }),
+      ),
+      http.patch(`${API}/portal/notifications/:id/read`, ({ params }) => {
+        notifications = notifications.map((n) =>
+          n.id === params.id
+            ? { ...n, read_at: "2026-07-01T05:00:00.000000Z" }
+            : n,
+        );
+        return HttpResponse.json({ message: "Marked as read." } satisfies {
+          message: string;
+        });
+      }),
+    );
+
+    render(<NotificationsPage />);
+
+    const item = await screen.findByRole("button", {
+      name: "Canteen closure notice",
+    });
+    await userEvent.click(item);
+
+    const dialog = within(await screen.findByRole("dialog"));
+    await waitFor(() => {
+      expect(dialog.queryByText("Unread")).not.toBeInTheDocument();
+    });
+    // Still the same open sheet, not a close/reopen.
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
   it("clicking an announcement does not navigate away", async () => {
     setupHandlers([announcementFixture]);
 
