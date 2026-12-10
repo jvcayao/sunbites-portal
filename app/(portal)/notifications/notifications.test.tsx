@@ -241,7 +241,7 @@ describe("NotificationsPage (Portal)", () => {
     await userEvent.click(viewBtn);
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith("/students/42?tab=payment-history");
+      expect(mockPush).toHaveBeenCalledWith("/students/42?tab=payment");
     });
   });
 

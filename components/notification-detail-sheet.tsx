@@ -183,7 +183,7 @@ export function NotificationDetailSheet({
                     );
                     router.push(
                       firstWithId
-                        ? `/students/${firstWithId.id}?tab=payment-history`
+                        ? `/students/${firstWithId.id}?tab=payment`
                         : "/students",
                     );
                   }}
