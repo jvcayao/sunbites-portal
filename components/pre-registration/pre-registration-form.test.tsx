@@ -330,10 +330,9 @@ describe("PreRegistrationForm — submit gate ordering", () => {
     expect(screen.getByText("Birthday is required")).toBeInTheDocument();
     expect(screen.getByText("Signatory name is required")).toBeInTheDocument();
     // The lone default contact's empty required fields fail contactSchema, not the
-    // top-level contacts array bound (length 1 is within min(1)/max(3)). The handler's
-    // error-merging quirk (see the next test) means "Full name is required" renders
-    // twice: once as the contacts-section summary, once under the Full Name field.
-    expect(screen.getAllByText("Full name is required")).toHaveLength(2);
+    // top-level contacts array bound (length 1 is within min(1)/max(3)), so "Full
+    // name is required" shows once, under the Full Name field only (F-35).
+    expect(screen.getAllByText("Full name is required")).toHaveLength(1);
     expect(screen.getByText("Relationship is required")).toBeInTheDocument();
     expect(screen.getByText("Phone number is required")).toBeInTheDocument();
     expect(screen.getByText("Address is required")).toBeInTheDocument();
@@ -347,7 +346,7 @@ describe("PreRegistrationForm — submit gate ordering", () => {
     expectRenderFixture("gate-zod-field-errors");
   });
 
-  it("found, not fixed: the contacts-section summary error always shows the FIRST nested contact message (here, 'Full name is required'), never the array-level 'At least one contact is required' message, whenever the array itself has 1-3 items but a contact's own fields are invalid — because the submit handler's manual issue walk keys every error by `issue.path.join(\".\")`, and Zod's flatten() already put the first nested message under the plain 'contacts' key", async () => {
+  it("shows each contact field's own message exactly once, with no stray contacts-section summary, when the array has 1-3 items but a contact's own fields are invalid (F-35)", async () => {
     const user = userEvent.setup();
     render(<PreRegistrationForm />);
     await screen.findByRole("button", { name: "Main Branch" });
@@ -359,7 +358,7 @@ describe("PreRegistrationForm — submit gate ordering", () => {
       screen.getByRole("button", { name: "Submit Pre-Registration" }),
     );
 
-    expect(await screen.findAllByText("Full name is required")).toHaveLength(2);
+    expect(await screen.findAllByText("Full name is required")).toHaveLength(1);
     expect(screen.getByText("Relationship is required")).toBeInTheDocument();
     expect(screen.getByText("Phone number is required")).toBeInTheDocument();
     expect(screen.getByText("Address is required")).toBeInTheDocument();

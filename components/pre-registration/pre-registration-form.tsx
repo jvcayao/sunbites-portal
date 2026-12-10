@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { preRegistrationApi } from "@/lib/api/pre-registration";
@@ -151,15 +150,11 @@ export function PreRegistrationForm() {
 
     const result = preRegistrationSchema.safeParse(schemaData);
     if (!result.success) {
-      const flat = z.flattenError(result.error);
-      const errors: Record<string, string[]> = {
-        ...flat.fieldErrors,
-      } as Record<string, string[]>;
+      const errors: Record<string, string[]> = {};
       result.error.issues.forEach((issue) => {
         const path = issue.path.join(".");
-        if (path && !errors[path]) {
-          errors[path] = [issue.message];
-        }
+        if (!path) return;
+        errors[path] = [...(errors[path] ?? []), issue.message];
       });
       setFieldErrors(errors);
       return;
