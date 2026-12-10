@@ -102,6 +102,16 @@ export function PreRegistrationForm() {
       ...v,
       contacts: v.contacts.filter((_, i) => i !== index),
     }));
+    // Errors are keyed by index; removing a contact shifts every later
+    // contact's index down, so a stale per-index key would land on whichever
+    // contact slides into its old slot (F-48).
+    setFieldErrors((errors) => {
+      const next: Record<string, string[]> = {};
+      for (const [key, value] of Object.entries(errors)) {
+        if (!key.startsWith("contacts.")) next[key] = value;
+      }
+      return next;
+    });
   }
 
   async function handleSubmit(e: React.FormEvent) {

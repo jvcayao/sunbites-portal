@@ -244,6 +244,49 @@ describe("PreRegistrationForm — contacts", () => {
     await user.click(screen.getByRole("button", { name: "+ Add Contact" }));
     expect(screen.getAllByRole("button", { name: "Remove" })).toHaveLength(1);
   });
+
+  it("does not move a removed contact's error onto the contact that slides into its slot (F-48)", async () => {
+    const user = userEvent.setup();
+    render(<PreRegistrationForm />);
+    await selectBranch(user);
+    await fillRequiredStudentFields(user);
+
+    // Contact 1 (idx 0) — valid.
+    await fillFirstContact(user);
+
+    // Contact 2 (idx 1) — left blank/invalid.
+    await user.click(screen.getByRole("button", { name: "+ Add Contact" }));
+
+    // Contact 3 (idx 2) — valid.
+    await user.click(screen.getByRole("button", { name: "+ Add Contact" }));
+    await user.type(screen.getAllByLabelText("Full Name*")[2], "Pedro Reyes");
+    await user.selectOptions(
+      screen.getAllByLabelText("Relationship*")[2],
+      "Father",
+    );
+    await user.type(screen.getAllByLabelText("Phone*")[2], "09181234567");
+    await user.type(screen.getAllByLabelText("Address*")[2], "456 Side St");
+
+    await user.type(
+      screen.getByLabelText(/Parent\/Guardian Signature/),
+      "Maria Santos",
+    );
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(
+      screen.getByRole("button", { name: "Submit Pre-Registration" }),
+    );
+
+    expect(await screen.findAllByText("Full name is required")).toHaveLength(1);
+
+    // Remove Contact 2 (the invalid one) — Contact 3 slides into its slot.
+    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+
+    expect(screen.queryByText("Contact 3")).not.toBeInTheDocument();
+    expect(screen.getByText("Contact 2")).toBeInTheDocument();
+    // Contact 3 (now shown as Contact 2) was valid; it must not inherit the
+    // stale error that belonged to the contact removed from its slot.
+    expect(screen.queryByText("Full name is required")).not.toBeInTheDocument();
+  });
 });
 
 describe("PreRegistrationForm — the honeypot field", () => {
