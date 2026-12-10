@@ -268,7 +268,7 @@ describe("StudentDetailShell", () => {
     expectRenderFixture("no-payment-tab-non-subscription");
   });
 
-  it("double-guards: a non-subscription student with ?tab=payment never renders PaymentHistoryTab", async () => {
+  it("falls back to the Profile tab for a non-subscription student with ?tab=payment (F-34)", async () => {
     mockTabParam = "payment";
     serveStudents([makeStudent({ student_type: "non_subscription" })]);
 
@@ -276,17 +276,16 @@ describe("StudentDetailShell", () => {
 
     await screen.findByTestId("student-header");
     // No tab button exists for "payment" on a non-subscription student, so there's truly no
-    // way to click into it — but the content render also independently re-checks isSubscription.
+    // way to click into it, and the URL-provided tab doesn't apply to this student either --
+    // it falls back to Profile instead of leaving the panel blank.
     expect(
       screen.queryByRole("button", { name: "Payment" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByTestId("payment-history-tab")).not.toBeInTheDocument();
-    // activeTab === "payment" matches none of the profile/wallet/order-history/payment
-    // conditions either, so no tab content renders at all.
-    expect(screen.queryByTestId("profile-tab")).not.toBeInTheDocument();
+    expect(screen.getByTestId("profile-tab")).toBeInTheDocument();
     expect(screen.queryByTestId("wallet-tab")).not.toBeInTheDocument();
     expect(screen.queryByTestId("order-history-tab")).not.toBeInTheDocument();
-    expectRenderFixture("double-guard-payment-non-subscription");
+    expectRenderFixture("fallback-profile-payment-non-subscription");
   });
 
   it("does not call updateParent when has_subscription_student already matches", async () => {

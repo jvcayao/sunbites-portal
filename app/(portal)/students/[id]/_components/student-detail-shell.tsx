@@ -64,6 +64,9 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
     ? [...BASE_TABS, { id: "payment" as TabId, label: "Payment" }]
     : BASE_TABS;
 
+  const effectiveTab: TabId =
+    activeTab === "payment" && !isSubscription ? "profile" : activeTab;
+
   function handlePhotoUploaded() {
     queryClient.invalidateQueries({ queryKey: studentKeys.all });
   }
@@ -101,10 +104,10 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  aria-current={activeTab === tab.id ? "page" : undefined}
+                  aria-current={effectiveTab === tab.id ? "page" : undefined}
                   className={cn(
                     "border-b-2 pb-3 text-sm font-medium transition-colors",
-                    activeTab === tab.id
+                    effectiveTab === tab.id
                       ? "border-primary text-primary"
                       : "border-transparent text-muted-foreground hover:text-foreground",
                   )}
@@ -116,12 +119,12 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
           </div>
 
           {/* Tab content */}
-          {activeTab === "profile" && <ProfileTab student={student} />}
-          {activeTab === "wallet" && <WalletTab studentId={studentId} />}
-          {activeTab === "order-history" && (
+          {effectiveTab === "profile" && <ProfileTab student={student} />}
+          {effectiveTab === "wallet" && <WalletTab studentId={studentId} />}
+          {effectiveTab === "order-history" && (
             <OrderHistoryTab studentId={studentId} />
           )}
-          {activeTab === "payment" && isSubscription && (
+          {effectiveTab === "payment" && isSubscription && (
             <PaymentHistoryTab studentId={studentId} />
           )}
         </>
