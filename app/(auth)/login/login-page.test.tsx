@@ -143,11 +143,14 @@ describe("LoginPage (Portal)", () => {
   });
 
   it("shows the account-not-activated banner and does not toast when the API returns that error", async () => {
+    // The real backend returns 401 for this case (not 403) — client.ts's
+    // login request must not let the global 401-means-session-expired
+    // interceptor swallow this body before login-screen.tsx ever sees it (F-58).
     server.use(
       http.post(`${API}/portal/auth/login`, () =>
         HttpResponse.json(
           { error: "account_not_activated" } satisfies ApiError,
-          { status: 403 },
+          { status: 401 },
         ),
       ),
     );
@@ -177,7 +180,7 @@ describe("LoginPage (Portal)", () => {
       http.post(`${API}/portal/auth/login`, () =>
         HttpResponse.json(
           { error: "account_not_activated" } satisfies ApiError,
-          { status: 403 },
+          { status: 401 },
         ),
       ),
     );

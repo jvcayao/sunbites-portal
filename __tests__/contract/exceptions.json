@@ -49,13 +49,6 @@
     "backendRef": "app/(portal)/profile/page.test.tsx"
   },
   {
-    "fixture": "post__api_v1_portal_auth_login",
-    "path": "",
-    "kind": "K2",
-    "reason": "login-page.test.tsx mocks 403 for account-not-activated, but the real backend returns 401 (post__api_v1_portal_auth_login@401-not-activated.json) — a confirmed pre-existing production bug, not a mock-fidelity gap: lib/api/client.ts intercepts every 401 globally before login-screen.tsx's error.error check can ever see the body, so this banner can never show for a real user. Deliberately left unfixed and the mock left wrong so the bug stays reproduced; registered as F-58 (design.md Appendix B.0), deferred to PR 4",
-    "backendRef": "lib/api/client.ts; app/(auth)/login/_components/login-screen.tsx:39"
-  },
-  {
     "fixture": "post__api_v1_portal_feedback@ok",
     "path": "body.created_at",
     "kind": "K6",
