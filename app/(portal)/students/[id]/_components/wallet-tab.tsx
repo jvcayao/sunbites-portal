@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -8,13 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { studentsApi } from "@/lib/api/portal";
+import { studentKeys, studentQueries } from "@/lib/queries/students";
 import { formatDate, formatPHP } from "@/lib/format";
-import { getDateRange, type DateRangeFilter } from "@/lib/date-range";
 import { cn } from "@/lib/utils";
 import { FilterPills } from "./filter-pills";
 
 import type { ApiError } from "@/types/auth";
 import type { Transaction } from "@/types/portal";
+import type { TimeFilter, WalletTypeFilter } from "@/lib/queries/students";
 
 const TYPE_PILLS = [
   { value: "all", label: "All" },
@@ -34,7 +35,8 @@ interface WalletTabProps {
 }
 
 function TransactionRow({ tx }: { tx: Transaction }) {
-  const isCredit = tx.amount >= 0;
+  const amount = Number(tx.amount);
+  const isCredit = amount >= 0;
   return (
     <tr className="border-b border-border last:border-0">
       <td className="px-4 py-3 text-sm text-muted-foreground">
@@ -48,7 +50,7 @@ function TransactionRow({ tx }: { tx: Transaction }) {
         )}
       >
         {isCredit ? "+" : ""}
-        {formatPHP(tx.amount)}
+        {formatPHP(amount)}
       </td>
     </tr>
   );
@@ -56,35 +58,19 @@ function TransactionRow({ tx }: { tx: Transaction }) {
 
 export function WalletTab({ studentId }: WalletTabProps) {
   const queryClient = useQueryClient();
-  const [alertInput, setAlertInput] = useState<string>("");
+  const [alertDraft, setAlertDraft] = useState<string>("");
   const [alertEditing, setAlertEditing] = useState(false);
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [timeFilter, setTimeFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState<WalletTypeFilter>("all");
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>("all");
   const [page, setPage] = useState(1);
 
-  const typeParam =
-    typeFilter === "all" ? undefined : (typeFilter as "deposit" | "withdraw");
-  const dateRange =
-    timeFilter === "all"
-      ? undefined
-      : getDateRange(timeFilter as DateRangeFilter);
+  const { data, isLoading, error } = useQuery(
+    studentQueries.wallet(studentId, typeFilter, timeFilter, page),
+  );
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["student-wallet", studentId, typeFilter, timeFilter, page],
-    queryFn: () =>
-      studentsApi.wallet(studentId, {
-        page,
-        type: typeParam,
-        from: dateRange?.from,
-        to: dateRange?.to,
-      }),
-  });
-
-  useEffect(() => {
-    if (data && !alertEditing) {
-      startTransition(() => setAlertInput(String(data.wallet_alert_threshold)));
-    }
-  }, [data, alertEditing]);
+  const alertValue = alertEditing
+    ? alertDraft
+    : String(data?.wallet_alert_threshold ?? "");
 
   const alertMutation = useMutation({
     mutationFn: (threshold: number) =>
@@ -93,7 +79,7 @@ export function WalletTab({ studentId }: WalletTabProps) {
       toast.success("Wallet alert threshold updated.");
       setAlertEditing(false);
       queryClient.invalidateQueries({
-        queryKey: ["student-wallet", studentId],
+        queryKey: studentKeys.walletByStudent(studentId),
       });
     },
     onError: (err: ApiError) => {
@@ -102,7 +88,7 @@ export function WalletTab({ studentId }: WalletTabProps) {
   });
 
   function handleSaveAlert() {
-    const threshold = Number(alertInput);
+    const threshold = Number(alertDraft);
     if (isNaN(threshold) || threshold < 0) {
       toast.error("Enter a valid threshold amount.");
       return;
@@ -111,12 +97,12 @@ export function WalletTab({ studentId }: WalletTabProps) {
   }
 
   function handleTypeChange(value: string) {
-    setTypeFilter(value);
+    setTypeFilter(value as WalletTypeFilter);
     setPage(1);
   }
 
   function handleTimeChange(value: string) {
-    setTimeFilter(value);
+    setTimeFilter(value as TimeFilter);
     setPage(1);
   }
 
@@ -169,7 +155,7 @@ export function WalletTab({ studentId }: WalletTabProps) {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setAlertInput(String(data?.wallet_alert_threshold ?? 0));
+                  setAlertDraft(String(data?.wallet_alert_threshold ?? 0));
                   setAlertEditing(true);
                 }}
               >
@@ -182,8 +168,8 @@ export function WalletTab({ studentId }: WalletTabProps) {
                 type="number"
                 min="0"
                 step="1"
-                value={alertInput}
-                onChange={(e) => setAlertInput(e.target.value)}
+                value={alertValue}
+                onChange={(e) => setAlertDraft(e.target.value)}
                 className="w-28"
                 aria-label="Alert threshold amount"
               />

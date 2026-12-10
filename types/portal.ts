@@ -33,7 +33,8 @@ export interface StudentSummary {
   /** Canteen credit still owed. Zero for the vast majority of students. Spec 14. */
   credit_balance: number;
   wallet_alert_threshold: number;
-  enrollment_status: "enrolled" | "paused" | "graduated" | "banned";
+  enrollment_status:
+    "enrolled" | "paused" | "unenrolled" | "graduated" | "banned";
   student_type: "subscription" | "non_subscription";
   subscription_monthly_status: SubscriptionMonthlyStatus | null;
 }
@@ -44,12 +45,23 @@ export interface RecentOrder {
   id: number;
   student_full_name: string;
   total: number;
-  payment_method: "wallet" | "cash";
+  payment_method: "cash" | "gcash" | "wallet" | "subscription";
   created_at: string;
 }
 
 export interface DashboardData {
-  students: StudentSummary[];
+  students: Omit<
+    StudentSummary,
+    | "first_name"
+    | "last_name"
+    | "section"
+    | "birthday"
+    | "notes"
+    | "qr_code"
+    | "photo_url"
+    | "allergies"
+    | "subscription_monthly_status"
+  >[];
   recent_orders: RecentOrder[];
 }
 
@@ -82,7 +94,8 @@ export interface ActivityResponse {
 export interface Transaction {
   id: number;
   type: string;
-  amount: number;
+  /** Decimal string from the wallet, e.g. "1500.00" or "-150.00". Convert with Number() before maths or formatting. */
+  amount: string;
   meta: Record<string, unknown> | null;
   created_at: string;
 }

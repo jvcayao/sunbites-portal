@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { studentsApi } from "@/lib/api/portal";
+import { studentQueries } from "@/lib/queries/students";
 import { cn } from "@/lib/utils";
 
 import type { PaymentHistoryEntry } from "@/types/notification";
@@ -13,10 +13,9 @@ interface PaymentHistoryTabProps {
 }
 
 export function PaymentHistoryTab({ studentId }: PaymentHistoryTabProps) {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["payment-history", studentId],
-    queryFn: () => studentsApi.paymentHistory(studentId),
-  });
+  const { data, isLoading, isError } = useQuery(
+    studentQueries.paymentHistory(studentId),
+  );
 
   if (isLoading) {
     return (

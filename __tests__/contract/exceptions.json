@@ -1,0 +1,65 @@
+[
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.due_date",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  },
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.note",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  },
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.school_month",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  },
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.school_year",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  },
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.students",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  },
+  {
+    "fixture": "get__api_v1_portal_notifications@ok",
+    "path": "body.data[].data.total_amount",
+    "kind": "K3",
+    "reason": "data varies by notification type; the fixture recorded only the announcement type",
+    "backendRef": "app/Notifications/PaymentReminderNotification.php:39"
+  },
+  {
+    "fixture": "patch__api_v1_portal_profile@422-validation",
+    "path": "body.errors.phone",
+    "kind": "K3",
+    "reason": "profile/page.test.tsx deliberately tests a phone-format validation error; the recorded fixture example only captured a first_name error (design §4.10.3 sampling gap), not that the backend never returns a phone error",
+    "backendRef": "app/(portal)/profile/page.test.tsx"
+  },
+  {
+    "fixture": "post__api_v1_portal_feedback@ok",
+    "path": "body.created_at",
+    "kind": "K6",
+    "reason": "mock uses whole-second UTC precision instead of the real iso8601_micro format; feedback-screen.tsx embeds this string verbatim in a <time datetime> attribute, so matching the fractional-second format would change the byte-identical render fixture for zero visible difference (formatDate only shows the date)",
+    "backendRef": "app/(portal)/feedback/_components/feedback-screen.tsx:274"
+  },
+  {
+    "fixture": "get__api_v1_portal_feedback@ok",
+    "path": "body.data[].created_at",
+    "kind": "K6",
+    "reason": "mock uses whole-second UTC precision instead of the real iso8601_micro format; feedback-screen.tsx embeds this string verbatim in a <time datetime> attribute, so matching the fractional-second format would change the byte-identical render fixture for zero visible difference (formatDate only shows the date)",
+    "backendRef": "app/(portal)/feedback/_components/feedback-screen.tsx:274"
+  }
+]
