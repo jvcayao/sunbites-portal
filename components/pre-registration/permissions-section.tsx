@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { Input } from "@/components/ui/input";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { SectionCard, FieldError, FormField } from "./form-primitives";
@@ -18,6 +21,15 @@ export function PermissionsSection({
   setField,
   fieldErrors,
 }: PermissionsSectionProps) {
+  // `/pre-register` is prerendered; `new Date()` during render would print the
+  // build-time date on the server and a different one on the client, causing
+  // a hydration mismatch. Render it only after mount instead (F-17).
+  const [today, setToday] = useState<string | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: this value only exists on the client
+    setToday(new Date().toISOString());
+  }, []);
+
   return (
     <SectionCard title="Permissions & Acknowledgement">
       <label className="flex cursor-pointer items-start gap-3">
@@ -52,12 +64,7 @@ export function PermissionsSection({
       </FormField>
 
       <p className="text-xs text-muted-foreground">
-        Date:{" "}
-        {new Date().toLocaleDateString("en-PH", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })}
+        Date: {today ? formatDate(today) : null}
       </p>
     </SectionCard>
   );
