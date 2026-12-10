@@ -1,5 +1,7 @@
 "use client";
 
+import { cloneElement, type ReactElement } from "react";
+
 import { AlertCircle } from "lucide-react";
 
 import { Label } from "@/components/ui/label";
@@ -21,10 +23,11 @@ export function SectionCard({
   );
 }
 
-export function FieldError({ message }: { message?: string }) {
+export function FieldError({ id, message }: { id?: string; message?: string }) {
   if (!message) return null;
   return (
     <p
+      id={id}
       role="alert"
       className="mt-1 flex items-center gap-1 text-xs text-destructive"
     >
@@ -45,16 +48,19 @@ export function FormField({
   htmlFor: string;
   required?: boolean;
   error?: string;
-  children: React.ReactNode;
+  children: ReactElement;
 }) {
+  const errorId = `${htmlFor}-error`;
   return (
     <div className="space-y-1.5">
       <Label htmlFor={htmlFor}>
         {label}
         {required && <span className="ml-0.5 text-destructive">*</span>}
       </Label>
-      {children}
-      <FieldError message={error} />
+      {cloneElement(children, {
+        "aria-describedby": error ? errorId : undefined,
+      } as React.HTMLAttributes<HTMLElement>)}
+      <FieldError id={error ? errorId : undefined} message={error} />
     </div>
   );
 }

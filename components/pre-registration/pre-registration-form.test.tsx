@@ -392,6 +392,24 @@ describe("PreRegistrationForm — submit gate ordering", () => {
     expectRenderFixture("gate-zod-field-errors");
   });
 
+  it("links each invalid field's input to its error text via aria-describedby, matching login/profile/feedback's forms (F-49)", async () => {
+    const user = userEvent.setup();
+    render(<PreRegistrationForm />);
+    await screen.findByRole("button", { name: "Main Branch" });
+
+    await user.click(
+      screen.getByRole("button", { name: "Submit Pre-Registration" }),
+    );
+    await screen.findByText("First name is required");
+
+    const firstNameInput = screen.getByLabelText("First Name*");
+    const describedBy = firstNameInput.getAttribute("aria-describedby");
+    expect(describedBy).toBeTruthy();
+    expect(document.getElementById(describedBy!)).toHaveTextContent(
+      "First name is required",
+    );
+  });
+
   it("shows each contact field's own message exactly once, with no stray contacts-section summary, when the array has 1-3 items but a contact's own fields are invalid (F-35)", async () => {
     const user = userEvent.setup();
     render(<PreRegistrationForm />);

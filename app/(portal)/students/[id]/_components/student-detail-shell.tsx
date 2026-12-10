@@ -98,13 +98,18 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
       {student && (
         <>
           <div className="border-b border-border">
-            <nav className="-mb-px flex gap-4" aria-label="Student tabs">
+            <div
+              className="-mb-px flex gap-4"
+              role="tablist"
+              aria-label="Student tabs"
+            >
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
                   onClick={() => setActiveTab(tab.id)}
-                  aria-current={effectiveTab === tab.id ? "page" : undefined}
+                  aria-selected={effectiveTab === tab.id}
                   className={cn(
                     "border-b-2 pb-3 text-sm font-medium transition-colors",
                     effectiveTab === tab.id
@@ -115,7 +120,7 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
                   {tab.label}
                 </button>
               ))}
-            </nav>
+            </div>
           </div>
 
           {/* Tab content */}

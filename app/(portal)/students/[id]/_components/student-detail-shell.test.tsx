@@ -218,6 +218,23 @@ describe("StudentDetailShell", () => {
     expectRenderFixture("loaded-wallet-from-url");
   });
 
+  it("uses the ARIA tabs pattern (role=tablist/tab, aria-selected), matching the notifications screen (F-49)", async () => {
+    serveStudents([makeStudent()]);
+
+    render(<StudentDetailShell studentId={1} />);
+    await screen.findByTestId("profile-tab");
+
+    expect(
+      screen.getByRole("tablist", { name: "Student tabs" }),
+    ).toBeInTheDocument();
+
+    const profileTab = screen.getByRole("tab", { name: "Profile" });
+    expect(profileTab).toHaveAttribute("aria-selected", "true");
+
+    const walletTab = screen.getByRole("tab", { name: "Wallet" });
+    expect(walletTab).toHaveAttribute("aria-selected", "false");
+  });
+
   it("switches tabs locally on click, without changing the URL", async () => {
     const pushStateSpy = jest.spyOn(window.history, "pushState");
     const replaceStateSpy = jest.spyOn(window.history, "replaceState");
@@ -226,9 +243,7 @@ describe("StudentDetailShell", () => {
     render(<StudentDetailShell studentId={1} />);
     await screen.findByTestId("profile-tab");
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Order History" }),
-    );
+    await userEvent.click(screen.getByRole("tab", { name: "Order History" }));
 
     expect(screen.getByTestId("order-history-tab")).toBeInTheDocument();
     expect(screen.queryByTestId("profile-tab")).not.toBeInTheDocument();
@@ -246,7 +261,7 @@ describe("StudentDetailShell", () => {
     render(<StudentDetailShell studentId={1} />);
     await screen.findByTestId("profile-tab");
 
-    const paymentTabButton = screen.getByRole("button", { name: "Payment" });
+    const paymentTabButton = screen.getByRole("tab", { name: "Payment" });
     await userEvent.click(paymentTabButton);
 
     expect(screen.getByTestId("payment-history-tab")).toHaveAttribute(
