@@ -29,7 +29,7 @@ interface NotificationItemProps {
 
 type NotifType = ParentNotification["type"];
 
-const TYPE_CONFIG: Record<
+export const TYPE_CONFIG: Record<
   NotifType,
   {
     borderColor: string;

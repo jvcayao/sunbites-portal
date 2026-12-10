@@ -6,6 +6,7 @@ import { CreditCard, ExternalLink, Trash2 } from "lucide-react";
 import {
   getNotificationPreview,
   getNotificationTitle,
+  TYPE_CONFIG,
 } from "@/components/notification-item";
 import { Button } from "@/components/ui/button";
 import {
@@ -58,12 +59,12 @@ export function NotificationDetailSheet({
                 <span
                   className={cn(
                     "text-[11px] font-bold px-2.5 py-0.5 rounded-full border",
-                    isPayment
-                      ? "bg-red-100 text-red-700 border-red-300"
-                      : "bg-amber-100 text-amber-700 border-amber-300",
+                    TYPE_CONFIG[notification.type].badgeBg,
+                    TYPE_CONFIG[notification.type].badgeText,
+                    TYPE_CONFIG[notification.type].badgeBorder,
                   )}
                 >
-                  {isPayment ? "Payment" : "Announcement"}
+                  {TYPE_CONFIG[notification.type].label}
                 </span>
                 {notification.read_at === null && (
                   <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border bg-primary/10 text-primary border-primary/30">

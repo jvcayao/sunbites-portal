@@ -356,6 +356,21 @@ describe("NotificationsPage (Portal)", () => {
     expectRenderFixture("detail-sheet-credit-charged");
   });
 
+  it("shows a Credit type badge (not Announcement) for a credit-charged notification (F-37)", async () => {
+    setupHandlers([creditChargedFixture]);
+
+    render(<NotificationsPage />);
+
+    const item = await screen.findByRole("button", {
+      name: "Canteen Credit Used",
+    });
+    await userEvent.click(item);
+
+    const sheet = within(await screen.findByRole("dialog"));
+    expect(sheet.getByText("Credit")).toBeInTheDocument();
+    expect(sheet.queryByText("Announcement")).not.toBeInTheDocument();
+  });
+
   it("View Payments falls back to /students when no listed student has an id", async () => {
     setupHandlers([paymentNoIdFixture]);
 
