@@ -31,8 +31,8 @@ describe("profileSchema", () => {
 describe("passwordSchema", () => {
   const base = {
     current_password: "oldpass1",
-    password: "newpassword1",
-    password_confirmation: "newpassword1",
+    password: "Newpassword1!",
+    password_confirmation: "Newpassword1!",
   };
 
   it("accepts a valid payload", () => {
@@ -55,14 +55,82 @@ describe("passwordSchema", () => {
       issuesOf(
         passwordSchema.safeParse({
           ...base,
-          password: "short1",
-          password_confirmation: "short1",
+          password: "Sh1!rt",
+          password_confirmation: "Sh1!rt",
         }),
       ),
     ).toEqual([
       {
         path: ["password"],
         message: "New password must be at least 8 characters",
+      },
+    ]);
+  });
+
+  it("requires the new password to contain a lowercase letter", () => {
+    expect(
+      issuesOf(
+        passwordSchema.safeParse({
+          ...base,
+          password: "NEWPASSWORD1!",
+          password_confirmation: "NEWPASSWORD1!",
+        }),
+      ),
+    ).toEqual([
+      {
+        path: ["password"],
+        message: "New password must contain a lowercase letter",
+      },
+    ]);
+  });
+
+  it("requires the new password to contain an uppercase letter", () => {
+    expect(
+      issuesOf(
+        passwordSchema.safeParse({
+          ...base,
+          password: "newpassword1!",
+          password_confirmation: "newpassword1!",
+        }),
+      ),
+    ).toEqual([
+      {
+        path: ["password"],
+        message: "New password must contain an uppercase letter",
+      },
+    ]);
+  });
+
+  it("requires the new password to contain a number", () => {
+    expect(
+      issuesOf(
+        passwordSchema.safeParse({
+          ...base,
+          password: "Newpasswordx!",
+          password_confirmation: "Newpasswordx!",
+        }),
+      ),
+    ).toEqual([
+      {
+        path: ["password"],
+        message: "New password must contain a number",
+      },
+    ]);
+  });
+
+  it("requires the new password to contain a symbol", () => {
+    expect(
+      issuesOf(
+        passwordSchema.safeParse({
+          ...base,
+          password: "Newpassword1",
+          password_confirmation: "Newpassword1",
+        }),
+      ),
+    ).toEqual([
+      {
+        path: ["password"],
+        message: "New password must contain a symbol",
       },
     ]);
   });

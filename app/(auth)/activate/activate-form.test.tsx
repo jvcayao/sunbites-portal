@@ -89,7 +89,7 @@ describe("ActivatePage", () => {
     const user = userEvent.setup();
     render(<ActivatePage />);
 
-    await user.type(screen.getByLabelText("New password"), "longenoughpass");
+    await user.type(screen.getByLabelText("New password"), "Longenoughpass1!");
     await user.type(screen.getByLabelText("Confirm password"), "differentpass");
     await user.click(screen.getByRole("button", { name: "Set Password" }));
 
@@ -102,7 +102,7 @@ describe("ActivatePage", () => {
     const user = userEvent.setup();
     render(<ActivatePage />);
 
-    await user.type(screen.getByLabelText("New password"), "longenoughpass");
+    await user.type(screen.getByLabelText("New password"), "Longenoughpass1!");
     await user.click(screen.getByRole("button", { name: "Set Password" }));
 
     expect(
@@ -122,10 +122,10 @@ describe("ActivatePage", () => {
     const user = userEvent.setup();
     render(<ActivatePage />);
 
-    await user.type(screen.getByLabelText("New password"), "longenoughpass");
+    await user.type(screen.getByLabelText("New password"), "Longenoughpass1!");
     await user.type(
       screen.getByLabelText("Confirm password"),
-      "longenoughpass",
+      "Longenoughpass1!",
     );
     await user.click(screen.getByRole("button", { name: "Set Password" }));
 
@@ -142,8 +142,8 @@ describe("ActivatePage", () => {
     expect(captured.body).toEqual({
       token: "activate-token-123",
       email: "parent@sunbites.test",
-      password: "longenoughpass",
-      password_confirmation: "longenoughpass",
+      password: "Longenoughpass1!",
+      password_confirmation: "Longenoughpass1!",
     });
     expectRenderFixture("success");
   });
@@ -163,10 +163,10 @@ describe("ActivatePage", () => {
     const user = userEvent.setup();
     render(<ActivatePage />);
 
-    await user.type(screen.getByLabelText("New password"), "longenoughpass");
+    await user.type(screen.getByLabelText("New password"), "Longenoughpass1!");
     await user.type(
       screen.getByLabelText("Confirm password"),
-      "longenoughpass",
+      "Longenoughpass1!",
     );
     await user.click(screen.getByRole("button", { name: "Set Password" }));
 
@@ -191,10 +191,10 @@ describe("ActivatePage", () => {
     const user = userEvent.setup();
     render(<ActivatePage />);
 
-    await user.type(screen.getByLabelText("New password"), "longenoughpass");
+    await user.type(screen.getByLabelText("New password"), "Longenoughpass1!");
     await user.type(
       screen.getByLabelText("Confirm password"),
-      "longenoughpass",
+      "Longenoughpass1!",
     );
     await user.click(screen.getByRole("button", { name: "Set Password" }));
 
@@ -213,10 +213,10 @@ describe("ActivatePage", () => {
     const user = userEvent.setup();
     render(<ActivatePage />);
 
-    await user.type(screen.getByLabelText("New password"), "longenoughpass");
+    await user.type(screen.getByLabelText("New password"), "Longenoughpass1!");
     await user.type(
       screen.getByLabelText("Confirm password"),
-      "longenoughpass",
+      "Longenoughpass1!",
     );
     await user.click(screen.getByRole("button", { name: "Set Password" }));
 
@@ -236,10 +236,10 @@ describe("ActivatePage", () => {
     const user = userEvent.setup();
     render(<ActivatePage />);
 
-    await user.type(screen.getByLabelText("New password"), "longenoughpass");
+    await user.type(screen.getByLabelText("New password"), "Longenoughpass1!");
     await user.type(
       screen.getByLabelText("Confirm password"),
-      "longenoughpass",
+      "Longenoughpass1!",
     );
     await user.click(screen.getByRole("button", { name: "Set Password" }));
 

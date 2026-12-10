@@ -300,7 +300,7 @@ describe("ChangePasswordSection", () => {
     await screen.findByLabelText("Current password");
 
     await user.type(screen.getByLabelText("Current password"), "oldpass123");
-    await user.type(screen.getByLabelText("New password"), "newpassword1");
+    await user.type(screen.getByLabelText("New password"), "Newpassword1!");
     await user.type(
       screen.getByLabelText("Confirm new password"),
       "different1",
@@ -328,10 +328,10 @@ describe("ChangePasswordSection", () => {
     await screen.findByLabelText("Current password");
 
     await user.type(screen.getByLabelText("Current password"), "oldpass123");
-    await user.type(screen.getByLabelText("New password"), "newpassword1");
+    await user.type(screen.getByLabelText("New password"), "Newpassword1!");
     await user.type(
       screen.getByLabelText("Confirm new password"),
-      "newpassword1",
+      "Newpassword1!",
     );
     await user.click(screen.getByRole("button", { name: "Change Password" }));
 
@@ -342,8 +342,8 @@ describe("ChangePasswordSection", () => {
     );
     expect(captured.body).toEqual({
       current_password: "oldpass123",
-      password: "newpassword1",
-      password_confirmation: "newpassword1",
+      password: "Newpassword1!",
+      password_confirmation: "Newpassword1!",
     });
     expect(screen.getByLabelText("Current password")).toHaveValue("");
     expect(screen.getByLabelText("New password")).toHaveValue("");
@@ -369,10 +369,10 @@ describe("ChangePasswordSection", () => {
     await screen.findByLabelText("Current password");
 
     await user.type(screen.getByLabelText("Current password"), "wrongpass");
-    await user.type(screen.getByLabelText("New password"), "newpassword1");
+    await user.type(screen.getByLabelText("New password"), "Newpassword1!");
     await user.type(
       screen.getByLabelText("Confirm new password"),
-      "newpassword1",
+      "Newpassword1!",
     );
     await user.click(screen.getByRole("button", { name: "Change Password" }));
 
@@ -393,10 +393,10 @@ describe("ChangePasswordSection", () => {
     await screen.findByLabelText("Current password");
 
     await user.type(screen.getByLabelText("Current password"), "oldpass123");
-    await user.type(screen.getByLabelText("New password"), "newpassword1");
+    await user.type(screen.getByLabelText("New password"), "Newpassword1!");
     await user.type(
       screen.getByLabelText("Confirm new password"),
-      "newpassword1",
+      "Newpassword1!",
     );
     await user.click(screen.getByRole("button", { name: "Change Password" }));
 
