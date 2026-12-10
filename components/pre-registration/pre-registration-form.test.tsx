@@ -393,13 +393,11 @@ describe("PreRegistrationForm — submit gate ordering", () => {
     expectRenderFixture("gate-permissions-unchecked");
   });
 
-  it("found, not fixed: subscription enrollment with the date pickers left at their default empty option shows Zod's raw enum message under Start/End Month, and never the friendly 'year is required' messages at all", async () => {
-    // The month <select>s default to value="". handleSubmit assigns that empty string
-    // straight into schemaData (unlike the year fields, which coalesce null to
-    // undefined), so z.enum(SCHOOL_MONTHS).optional() rejects "" as an invalid enum
-    // option. That shape-level failure means the object's .superRefine (which would
-    // otherwise add "Start/End year is required for subscription") never runs, so
-    // the two year fields show no error at all even though they are still empty.
+  it("subscription enrollment with the date pickers left at their default empty option shows the friendly 'required' messages for all 4 fields, never Zod's raw enum message (F-36)", async () => {
+    // The month <select>s default to value="". handleSubmit now normalizes that empty
+    // string to undefined (matching the year fields' `?? undefined`), so
+    // z.enum(SCHOOL_MONTHS).optional() accepts it and the object's .superRefine runs,
+    // adding all 4 friendly "is required for subscription" messages.
     const user = userEvent.setup();
     render(<PreRegistrationForm />);
 
@@ -417,18 +415,19 @@ describe("PreRegistrationForm — submit gate ordering", () => {
     );
 
     expect(
-      await screen.findAllByText(
-        'Invalid option: expected one of "june"|"july"|"august"|"september"|"october"|"november"|"december"|"january"|"february"|"march"',
-      ),
-    ).toHaveLength(2);
+      await screen.findByText("Start month is required for subscription"),
+    ).toBeInTheDocument();
     expect(
-      screen.queryByText("Start month is required for subscription"),
-    ).not.toBeInTheDocument();
+      screen.getByText("Start year is required for subscription"),
+    ).toBeInTheDocument();
     expect(
-      screen.queryByText("Start year is required for subscription"),
-    ).not.toBeInTheDocument();
+      screen.getByText("End month is required for subscription"),
+    ).toBeInTheDocument();
     expect(
-      screen.queryByText("End year is required for subscription"),
+      screen.getByText("End year is required for subscription"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Invalid option: expected one of/),
     ).not.toBeInTheDocument();
     expectRenderFixture("gate-subscription-empty-dates");
   });

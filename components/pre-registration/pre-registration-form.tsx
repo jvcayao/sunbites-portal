@@ -138,12 +138,12 @@ export function PreRegistrationForm() {
     };
 
     if (values.enrollment_type === "subscription") {
-      schemaData.subscription_start_month =
-        values.subscription_start_month as typeof schemaData.subscription_start_month;
+      schemaData.subscription_start_month = (values.subscription_start_month ||
+        undefined) as typeof schemaData.subscription_start_month;
       schemaData.subscription_start_year =
         values.subscription_start_year ?? undefined;
-      schemaData.subscription_end_month =
-        values.subscription_end_month as typeof schemaData.subscription_end_month;
+      schemaData.subscription_end_month = (values.subscription_end_month ||
+        undefined) as typeof schemaData.subscription_end_month;
       schemaData.subscription_end_year =
         values.subscription_end_year ?? undefined;
     }
