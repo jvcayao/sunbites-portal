@@ -126,6 +126,7 @@ export function NotificationBell({ className }: Props) {
           deleteMutation.isPending &&
           deleteMutation.variables === selectedNotification?.id
         }
+        showNote
       />
     </>
   );

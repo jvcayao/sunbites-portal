@@ -50,6 +50,21 @@ const announcementFixture: ParentNotification = {
   created_at: "2026-07-01T04:00:00.000000Z",
 };
 
+const paymentReminderFixture: ParentNotification = {
+  id: "notif-3",
+  type: "App\\Notifications\\PaymentReminderNotification",
+  data: {
+    school_month: "august",
+    school_year: 2026,
+    due_date: "2026-08-01",
+    students: [{ id: 42, full_name: "Juan Santos", amount: 2430 }],
+    total_amount: 2430,
+    note: "If you have already paid, please disregard this notification.",
+  },
+  read_at: null,
+  created_at: "2026-07-01T04:00:00.000000Z",
+};
+
 function setupHandlers(count = 0, items: ParentNotification[] = []) {
   server.use(
     http.get(`${API}/portal/notifications/unread-count`, () =>
@@ -222,5 +237,29 @@ describe("NotificationBell (Portal)", () => {
         "Failed to delete notification.",
       ),
     );
+  });
+
+  it("shows the admin's note on a payment reminder, same as the full notifications page (F-40)", async () => {
+    setupHandlers(1, [paymentReminderFixture]);
+    server.use(
+      http.patch(`${API}/portal/notifications/notif-3/read`, () =>
+        HttpResponse.json({ message: "Marked as read." }),
+      ),
+    );
+
+    render(<NotificationBell />);
+    await userEvent.click(
+      await screen.findByRole("button", { name: "1 unread notifications" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Payment Reminder" }),
+    );
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "If you have already paid, please disregard this notification.",
+      ),
+    ).toBeInTheDocument();
   });
 });
