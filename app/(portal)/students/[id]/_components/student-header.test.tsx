@@ -177,16 +177,24 @@ describe("StudentHeader", () => {
       expect(screen.getByTestId("avatar-fallback")).toHaveTextContent("MC");
     });
 
-    it("renders no initials for a name with leading whitespace (characterized, not fixed)", () => {
-      // split(" ") on a leading space produces a leading "" element, which .slice(0, 2)
-      // picks up instead of the real first word. This is today's real, unchanged behavior.
+    it("renders the real initials for a name with leading whitespace (F-32)", () => {
       render(
         <StudentHeader
           student={makeStudent({ full_name: "  Maria Clara Reyes" })}
           onPhotoUploaded={jest.fn()}
         />,
       );
-      expect(screen.getByTestId("avatar-fallback")).toHaveTextContent("");
+      expect(screen.getByTestId("avatar-fallback")).toHaveTextContent("MC");
+    });
+
+    it("renders the real initials for a name with extra spaces between words (F-32)", () => {
+      render(
+        <StudentHeader
+          student={makeStudent({ full_name: "Maria  Clara   Reyes" })}
+          onPhotoUploaded={jest.fn()}
+        />,
+      );
+      expect(screen.getByTestId("avatar-fallback")).toHaveTextContent("MC");
     });
   });
 
