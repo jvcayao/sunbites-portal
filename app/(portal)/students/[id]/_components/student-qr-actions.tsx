@@ -267,7 +267,7 @@ export function StudentQrActions({
 
       {/* Off-screen SVG used for download — react-qr-code has no forwardRef */}
       <div ref={svgContainerRef} className="sr-only" aria-hidden="true">
-        <QRCode value={qrCode} size={300} />
+        <QRCode value={qrCode || "placeholder"} size={300} />
       </div>
     </>
   );

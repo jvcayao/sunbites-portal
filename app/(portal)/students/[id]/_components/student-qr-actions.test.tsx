@@ -175,7 +175,7 @@ describe("StudentQrActions", () => {
     pipeline.restore();
   });
 
-  it("characterizes the qrCode fallback asymmetry when student.qr_code is missing", () => {
+  it("gives the download source the same placeholder fallback as the print card when student.qr_code is missing (F-33)", () => {
     const { container } = render(
       <StudentQrActions
         student={{ ...baseStudent, qr_code: null }}
@@ -195,10 +195,9 @@ describe("StudentQrActions", () => {
       .querySelectorAll("path")[1]
       .getAttribute("d");
 
-    // The print card falls back to the literal string "placeholder" ...
-    // ... but the off-screen download-source QR encodes an empty string instead.
-    // This is a real asymmetry in the source, not something this test fixes.
-    expect(printFgPath).not.toEqual(downloadFgPath);
+    // Both now fall back to the same literal "placeholder" string, so the
+    // downloaded PNG never silently encodes an empty QR code.
+    expect(printFgPath).toEqual(downloadFgPath);
 
     expectRenderFixture("qr-code-missing");
   });
