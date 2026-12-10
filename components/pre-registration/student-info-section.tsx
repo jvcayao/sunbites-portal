@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +53,15 @@ export function StudentInfoSection({
   setField,
   fieldErrors,
 }: StudentInfoSectionProps) {
+  // `/pre-register` is prerendered; `new Date()` during render would print the
+  // build-time date on the server and a different one on the client, causing
+  // a hydration mismatch. Apply the max only after mount instead (F-57).
+  const [maxBirthday, setMaxBirthday] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: this value only exists on the client
+    setMaxBirthday(new Date().toISOString().split("T")[0]);
+  }, []);
+
   return (
     <SectionCard title="Student Information">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -135,7 +146,7 @@ export function StudentInfoSection({
             id="birthday"
             type="date"
             value={values.birthday}
-            max={new Date().toISOString().split("T")[0]}
+            max={maxBirthday}
             onChange={(e) => setField("birthday", e.target.value)}
             aria-invalid={!!fieldErrors.birthday}
             className={cn(fieldErrors.birthday && "border-destructive")}

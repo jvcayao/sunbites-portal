@@ -1,9 +1,12 @@
+import { renderToStaticMarkup } from "react-dom/server";
+
 import { http, HttpResponse } from "msw";
 import { server } from "@/__tests__/mocks/server";
 import { render, screen, waitFor } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 
 import { expectRenderFixture } from "@/__tests__/render-fixture";
+import { DO_NOT_FAKE } from "@/__tests__/clock";
 
 import { PreRegistrationForm } from "./pre-registration-form";
 
@@ -681,5 +684,23 @@ describe("PreRegistrationForm — submit failure", () => {
     expect(
       screen.getByRole("button", { name: "Submit Pre-Registration" }),
     ).toBeEnabled();
+  });
+});
+
+describe("PreRegistrationForm — hydration safety (F-57)", () => {
+  it("renders the same initial markup regardless of the current date, so hydration never mismatches", () => {
+    // `/pre-register` is prerendered: the server renders this once at build time,
+    // then the client re-renders it at some later, different time. Any value that
+    // depends on `new Date()` during render (rather than after mount) would disagree
+    // between those two renders and throw React's hydration-mismatch error (#418).
+    jest.useFakeTimers({ now: new Date("2026-01-01"), doNotFake: DO_NOT_FAKE });
+    const builtAt = renderToStaticMarkup(<PreRegistrationForm />);
+
+    jest.setSystemTime(new Date("2026-06-15"));
+    const hydratedAt = renderToStaticMarkup(<PreRegistrationForm />);
+
+    jest.useRealTimers();
+
+    expect(builtAt).toBe(hydratedAt);
   });
 });
