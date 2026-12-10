@@ -224,6 +224,35 @@ describe("NotificationsPage (Portal)", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows ₱0 instead of crashing when a payment reminder's amount is missing from the backend response (F-56)", async () => {
+    const missingAmountFixture: ParentNotification = {
+      ...paymentReminderFixture,
+      id: "notif-5",
+      data: {
+        ...paymentReminderFixture.data,
+        students: [
+          {
+            id: 42,
+            full_name: "Juan Santos",
+            amount: undefined as unknown as number,
+          },
+        ],
+        total_amount: undefined as unknown as number,
+      },
+    };
+    setupHandlers([missingAmountFixture]);
+
+    render(<NotificationsPage />);
+
+    const item = await screen.findByRole("button", {
+      name: /payment reminder/i,
+    });
+    await userEvent.click(item);
+
+    expect(await screen.findByText("Juan Santos")).toBeInTheDocument();
+    expect(screen.getAllByText("₱0").length).toBeGreaterThan(0);
+  });
+
   it("clicking a payment reminder opens the sheet and the view button navigates to /payments", async () => {
     setupHandlers([paymentReminderFixture]);
 

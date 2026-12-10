@@ -18,4 +18,14 @@ describe("EnrollmentStatusBadge", () => {
 
     expect(screen.getByText(label)).toBeInTheDocument();
   });
+
+  it("shows a neutral badge instead of crashing for a status the frontend doesn't recognize (F-56)", () => {
+    render(
+      <EnrollmentStatusBadge
+        status={"archived" as unknown as StudentSummary["enrollment_status"]}
+      />,
+    );
+
+    expect(screen.getByText("Unknown")).toBeInTheDocument();
+  });
 });

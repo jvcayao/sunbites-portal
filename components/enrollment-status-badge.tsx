@@ -37,11 +37,16 @@ const statusConfig: Record<
   },
 };
 
+const fallbackStatusConfig = {
+  label: "Unknown",
+  className: "bg-muted text-muted-foreground",
+};
+
 export function EnrollmentStatusBadge({
   status,
   className,
 }: EnrollmentStatusBadgeProps) {
-  const config = statusConfig[status];
+  const config = statusConfig[status] ?? fallbackStatusConfig;
   return (
     <Badge
       variant="outline"

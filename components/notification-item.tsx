@@ -99,8 +99,9 @@ export function getNotificationTitle(notification: ParentNotification): string {
   }
 }
 
-function peso(amount: number): string {
-  return `₱${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** Guards against an amount missing from the backend response (F-56). */
+function peso(amount: number | undefined): string {
+  return `₱${(amount ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export function getNotificationPreview(
@@ -128,7 +129,7 @@ export function getNotificationPreview(
     default: {
       const { school_month, school_year, total_amount } = notification.data;
 
-      return `${school_month} ${school_year} — ₱${total_amount.toLocaleString()} due`;
+      return `${school_month} ${school_year} — ₱${(total_amount ?? 0).toLocaleString()} due`;
     }
   }
 }

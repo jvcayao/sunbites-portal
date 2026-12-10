@@ -124,7 +124,7 @@ export function NotificationDetailSheet({
                               {s.full_name}
                             </span>
                             <span className="font-semibold text-foreground">
-                              ₱{s.amount.toLocaleString()}
+                              ₱{(s.amount ?? 0).toLocaleString()}
                             </span>
                           </div>
                         ))}
@@ -133,7 +133,8 @@ export function NotificationDetailSheet({
                     <div className="flex items-center justify-between border-t border-border pt-2 mt-2">
                       <span className="text-sm font-semibold">Total</span>
                       <span className="text-base font-bold text-foreground">
-                        ₱{notification.data.total_amount.toLocaleString()}
+                        ₱
+                        {(notification.data.total_amount ?? 0).toLocaleString()}
                       </span>
                     </div>
                   </div>
