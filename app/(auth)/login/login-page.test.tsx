@@ -140,6 +140,11 @@ describe("LoginPage (Portal)", () => {
 
     expect(screen.getByRole("button", { name: "Signing in…" })).toBeDisabled();
     expectRenderFixture("pending");
+
+    // Let the delayed mock response settle before the test ends — otherwise
+    // the in-flight request resolves during the next test and calls mockPush
+    // there instead, failing an unrelated assertion.
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/dashboard"));
   });
 
   it("shows the account-not-activated banner and does not toast when the API returns that error", async () => {
