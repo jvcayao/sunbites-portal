@@ -6,12 +6,12 @@ export interface AuthParent {
   phone: string | null;
   address: string | null;
   profile_photo_url: string | null;
-  created_at: string;
   has_subscription_student: boolean;
 }
 
 export interface ApiError {
-  message: string;
-  error?: string;
+  /** Some 422s send only `errors`, e.g. public pre-registration and change-password. */
+  message?: string;
+  error?: "account_not_activated" | "account_disabled";
   errors?: Record<string, string[]>;
 }

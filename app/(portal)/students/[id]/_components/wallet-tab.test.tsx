@@ -1,12 +1,25 @@
 import { render, screen, waitFor } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { toast } from "sonner";
 import { server } from "@/__tests__/mocks/server";
+import { expectRenderFixture } from "@/__tests__/render-fixture";
 import { WalletTab } from "./wallet-tab";
+
+import type { WalletData } from "@/types/portal";
+
+// Isolates the alert-threshold mutation's onSuccess/onError branches from sonner's real
+// portal rendering, so each toast call can be asserted directly.
+jest.mock("sonner", () => ({
+  toast: { error: jest.fn(), success: jest.fn() },
+}));
+
+const mockToastSuccess = jest.mocked(toast.success);
+const mockToastError = jest.mocked(toast.error);
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-const mockWallet = {
+const mockWallet: WalletData = {
   balance: 500,
   credit_balance: 0,
   wallet_alert_threshold: 50,
@@ -14,12 +27,19 @@ const mockWallet = {
     {
       id: 1,
       type: "deposit",
-      amount: 500,
+      amount: "1500.00",
       meta: null,
-      created_at: "2026-06-01T10:00:00Z",
+      created_at: "2026-06-01T10:00:00.000000Z",
+    },
+    {
+      id: 2,
+      type: "withdraw",
+      amount: "-150.00",
+      meta: null,
+      created_at: "2026-06-02T10:00:00.000000Z",
     },
   ],
-  meta: { current_page: 1, last_page: 1, per_page: 20, total: 1 },
+  meta: { current_page: 1, last_page: 1, per_page: 20, total: 2 },
 };
 
 describe("WalletTab", () => {
@@ -34,7 +54,9 @@ describe("WalletTab", () => {
   it("renders current balance", async () => {
     render(<WalletTab studentId={1} />);
     expect(await screen.findByText("Current Balance")).toBeInTheDocument();
-    expect(await screen.findByText(/\+PHP 500\.00/i)).toBeInTheDocument();
+    expect(await screen.findByText(/\+PHP 1,500\.00/)).toBeInTheDocument();
+    expect(screen.getByText("PHP -150.00")).toBeInTheDocument();
+    expectRenderFixture("loaded");
   });
 
   it("selecting Top-up pill calls API with type=deposit", async () => {
@@ -61,7 +83,10 @@ describe("WalletTab", () => {
     server.use(
       http.get(`${API}/portal/students/1/wallet`, ({ request }) => {
         capturedUrl = request.url;
-        return HttpResponse.json({ ...mockWallet, data: [] });
+        return HttpResponse.json({
+          ...mockWallet,
+          data: [],
+        } satisfies WalletData);
       }),
     );
 
@@ -74,13 +99,159 @@ describe("WalletTab", () => {
       expect(capturedUrl).toContain("type=withdraw");
     });
   });
+
+  it("selecting Today pill calls API with from and to date params", async () => {
+    let capturedUrl = "";
+    server.use(
+      http.get(`${API}/portal/students/1/wallet`, ({ request }) => {
+        capturedUrl = request.url;
+        return HttpResponse.json(mockWallet);
+      }),
+    );
+
+    render(<WalletTab studentId={1} />);
+    await screen.findByText("Current Balance");
+
+    await userEvent.click(screen.getByRole("button", { name: "Today" }));
+
+    await waitFor(() => {
+      expect(capturedUrl).toContain("from=");
+      expect(capturedUrl).toContain("to=");
+    });
+  });
+});
+
+describe("WalletTab — failed load", () => {
+  it("shows an error message when the wallet request fails", async () => {
+    server.use(
+      http.get(`${API}/portal/students/1/wallet`, () =>
+        HttpResponse.json({ message: "Server error" }, { status: 500 }),
+      ),
+    );
+
+    render(<WalletTab studentId={1} />);
+
+    expect(
+      await screen.findByText("Failed to load transactions. Please try again."),
+    ).toBeInTheDocument();
+    expectRenderFixture("failed");
+  });
+});
+
+describe("WalletTab — low balance alert", () => {
+  beforeEach(() => {
+    mockToastSuccess.mockClear();
+    mockToastError.mockClear();
+    server.use(
+      http.get(`${API}/portal/students/1/wallet`, () =>
+        HttpResponse.json(mockWallet),
+      ),
+    );
+  });
+
+  it("opens the edit form with the current threshold pre-filled", async () => {
+    render(<WalletTab studentId={1} />);
+    await screen.findByText("Current Balance");
+
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+
+    expect(screen.getByLabelText("Alert threshold amount")).toHaveValue(50);
+  });
+
+  it("rejects a negative threshold without calling the API", async () => {
+    render(<WalletTab studentId={1} />);
+    await screen.findByText("Current Balance");
+
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const input = screen.getByLabelText("Alert threshold amount");
+    await userEvent.clear(input);
+    await userEvent.type(input, "-5");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(mockToastError).toHaveBeenCalledWith(
+        "Enter a valid threshold amount.",
+      ),
+    );
+    // The invalid branch returns before mutating, so the form stays open.
+    expect(screen.getByLabelText("Alert threshold amount")).toBeInTheDocument();
+  });
+
+  it("saves a valid threshold and shows the updated amount", async () => {
+    let capturedBody: unknown;
+    server.use(
+      http.patch(
+        `${API}/portal/students/1/wallet/alert`,
+        async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json({ message: "ok" });
+        },
+      ),
+      http.get(`${API}/portal/students/1/wallet`, () =>
+        HttpResponse.json({ ...mockWallet, wallet_alert_threshold: 100 }),
+      ),
+    );
+
+    render(<WalletTab studentId={1} />);
+    await screen.findByText("Current Balance");
+
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const input = screen.getByLabelText("Alert threshold amount");
+    await userEvent.clear(input);
+    await userEvent.type(input, "100");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(mockToastSuccess).toHaveBeenCalledWith(
+        "Wallet alert threshold updated.",
+      ),
+    );
+    expect(capturedBody).toEqual({ threshold: 100 });
+    // onSuccess closes the form and the refetched threshold replaces the old one.
+    expect(
+      screen.queryByLabelText("Alert threshold amount"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("PHP 100.00")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
+  });
+
+  it("shows the API error message when saving the threshold fails", async () => {
+    server.use(
+      http.patch(`${API}/portal/students/1/wallet/alert`, () =>
+        HttpResponse.json(
+          { message: "Threshold must be positive." },
+          { status: 422 },
+        ),
+      ),
+    );
+
+    render(<WalletTab studentId={1} />);
+    await screen.findByText("Current Balance");
+
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const input = screen.getByLabelText("Alert threshold amount");
+    await userEvent.clear(input);
+    await userEvent.type(input, "100");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(mockToastError).toHaveBeenCalledWith(
+        "Threshold must be positive.",
+      ),
+    );
+    // onError leaves the form open — nothing to retry but the input the parent typed.
+    expect(screen.getByLabelText("Alert threshold amount")).toBeInTheDocument();
+  });
 });
 
 describe("WalletTab — outstanding credit (spec 14)", () => {
   function serveWallet(creditBalance: number) {
     server.use(
       http.get(`${API}/portal/students/1/wallet`, () =>
-        HttpResponse.json({ ...mockWallet, credit_balance: creditBalance }),
+        HttpResponse.json({
+          ...mockWallet,
+          credit_balance: creditBalance,
+        } satisfies WalletData),
       ),
     );
   }
@@ -91,6 +262,7 @@ describe("WalletTab — outstanding credit (spec 14)", () => {
 
     expect(await screen.findByText("Outstanding Credit")).toBeInTheDocument();
     expect(screen.getByText("PHP 150.00")).toBeInTheDocument();
+    expectRenderFixture("loaded-with-credit");
   });
 
   it("tells parents it must be settled at the counter and cannot be paid online", async () => {
@@ -113,6 +285,7 @@ describe("WalletTab — outstanding credit (spec 14)", () => {
       expect(screen.getAllByText("PHP 500.00").length).toBeGreaterThan(0),
     );
     expect(screen.queryByText("Outstanding Credit")).not.toBeInTheDocument();
+    expectRenderFixture("loaded-no-credit");
   });
 
   it("still shows the wallet balance alongside the credit card", async () => {

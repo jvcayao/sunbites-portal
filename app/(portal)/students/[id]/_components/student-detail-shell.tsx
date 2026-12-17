@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { studentsApi } from "@/lib/api/portal";
-import { useAuthStore } from "@/lib/store/auth";
+import { studentKeys, studentQueries } from "@/lib/queries/students";
+import { useSyncSubscriptionFlag } from "@/hooks/use-sync-subscription-flag";
 import { cn } from "@/lib/utils";
 
 import { StudentHeader } from "./student-header";
@@ -53,24 +53,9 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
   const initialTab = (searchParams.get("tab") as TabId | null) ?? "profile";
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
 
-  const { data: studentsData, isLoading } = useQuery({
-    queryKey: ["students"],
-    queryFn: studentsApi.list,
-  });
+  const { data: studentsData, isLoading } = useQuery(studentQueries.list());
 
-  const updateParent = useAuthStore((s) => s.updateParent);
-  const parent = useAuthStore((s) => s.parent);
-
-  useEffect(() => {
-    const students = studentsData?.data;
-    if (!students || !parent) return;
-    const hasSubscription = students.some(
-      (s) => s.student_type === "subscription",
-    );
-    if (parent.has_subscription_student !== hasSubscription) {
-      updateParent({ ...parent, has_subscription_student: hasSubscription });
-    }
-  }, [studentsData, parent, updateParent]);
+  useSyncSubscriptionFlag(studentsData?.data);
 
   const student = studentsData?.data.find((s) => s.id === studentId);
   const isSubscription = student?.student_type === "subscription";
@@ -79,8 +64,11 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
     ? [...BASE_TABS, { id: "payment" as TabId, label: "Payment" }]
     : BASE_TABS;
 
+  const effectiveTab: TabId =
+    activeTab === "payment" && !isSubscription ? "profile" : activeTab;
+
   function handlePhotoUploaded() {
-    queryClient.invalidateQueries({ queryKey: ["students"] });
+    queryClient.invalidateQueries({ queryKey: studentKeys.all });
   }
 
   return (
@@ -110,16 +98,21 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
       {student && (
         <>
           <div className="border-b border-border">
-            <nav className="-mb-px flex gap-4" aria-label="Student tabs">
+            <div
+              className="-mb-px flex gap-4"
+              role="tablist"
+              aria-label="Student tabs"
+            >
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
                   onClick={() => setActiveTab(tab.id)}
-                  aria-current={activeTab === tab.id ? "page" : undefined}
+                  aria-selected={effectiveTab === tab.id}
                   className={cn(
                     "border-b-2 pb-3 text-sm font-medium transition-colors",
-                    activeTab === tab.id
+                    effectiveTab === tab.id
                       ? "border-primary text-primary"
                       : "border-transparent text-muted-foreground hover:text-foreground",
                   )}
@@ -127,16 +120,16 @@ export function StudentDetailShell({ studentId }: StudentDetailShellProps) {
                   {tab.label}
                 </button>
               ))}
-            </nav>
+            </div>
           </div>
 
           {/* Tab content */}
-          {activeTab === "profile" && <ProfileTab student={student} />}
-          {activeTab === "wallet" && <WalletTab studentId={studentId} />}
-          {activeTab === "order-history" && (
+          {effectiveTab === "profile" && <ProfileTab student={student} />}
+          {effectiveTab === "wallet" && <WalletTab studentId={studentId} />}
+          {effectiveTab === "order-history" && (
             <OrderHistoryTab studentId={studentId} />
           )}
-          {activeTab === "payment" && isSubscription && (
+          {effectiveTab === "payment" && isSubscription && (
             <PaymentHistoryTab studentId={studentId} />
           )}
         </>

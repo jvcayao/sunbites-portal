@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
     "headers-polyfill",
     "@open-draft/deferred-promise",
   ],
+  reactCompiler: {
+    environment: { enablePreserveExistingMemoizationGuarantees: true },
+  },
   images: {
     remotePatterns: [
       // Local dev — MinIO at localhost:9000, bucket sunbites-dev

@@ -1,4 +1,5 @@
 import { render, screen } from "@/__tests__/test-utils";
+import { expectRenderFixture } from "@/__tests__/render-fixture";
 import { ProfileTab } from "./profile-tab";
 import type { StudentSummary } from "@/types/portal";
 
@@ -35,6 +36,7 @@ describe("ProfileTab", () => {
     expect(screen.getByText("2024-001")).toBeInTheDocument();
     expect(screen.getByText("Non-Subscription")).toBeInTheDocument();
     expect(screen.getByText("Bring umbrella")).toBeInTheDocument();
+    expectRenderFixture("non-subscription");
   });
 
   it("formats birthday as human-readable date", () => {
@@ -78,5 +80,29 @@ describe("ProfileTab", () => {
     render(<ProfileTab student={subscriptionStudent} />);
     expect(screen.getByText(/Meals This Month/i)).toBeInTheDocument();
     expect(screen.getByText("15 remaining")).toBeInTheDocument();
+    expectRenderFixture("subscription-normal");
+  });
+
+  it("colors a depleted category red and a low (but not depleted) category amber", () => {
+    const subscriptionStudent: StudentSummary = {
+      ...baseStudent,
+      student_type: "subscription",
+      subscription_monthly_status: {
+        month: "june",
+        year: 2026,
+        categories: {
+          meal: { allocated: 20, used: 20, remaining: 0 },
+          snack: { allocated: 20, used: 17, remaining: 3 },
+          drink: { allocated: 0, used: 0, remaining: 0 },
+          extra: { allocated: 0, used: 0, remaining: 0 },
+        },
+      },
+    };
+
+    render(<ProfileTab student={subscriptionStudent} />);
+
+    expect(screen.getByText("0 remaining")).toHaveClass("text-destructive");
+    expect(screen.getByText("3 remaining")).toHaveClass("text-amber-600");
+    expectRenderFixture("subscription-depleted-and-low");
   });
 });

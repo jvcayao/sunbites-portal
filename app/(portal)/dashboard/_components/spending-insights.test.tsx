@@ -4,6 +4,7 @@ import { server } from "@/__tests__/mocks/server";
 import { http, HttpResponse } from "msw";
 import { SpendingInsights } from "./spending-insights";
 import type { StudentSummary } from "@/types/portal";
+import type { ApiError } from "@/types/auth";
 
 jest.mock("recharts", () => ({
   ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
@@ -102,7 +103,9 @@ describe("SpendingInsights", () => {
   it("shows error message when API fails", async () => {
     server.use(
       http.get("*/portal/students/:id/spending-summary", () =>
-        HttpResponse.json({ message: "Server error" }, { status: 500 }),
+        HttpResponse.json({ message: "Server error" } satisfies ApiError, {
+          status: 500,
+        }),
       ),
     );
     render(<SpendingInsights students={students} />);
