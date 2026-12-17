@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { studentsApi } from "@/lib/api/portal";
-import type { StudentSummary } from "@/types/portal";
+import { studentQueries } from "@/lib/queries/students";
+import type { DashboardData } from "@/types/portal";
 import { StudentSwitcher, STUDENT_COLORS } from "./student-switcher";
 import { SpendingStatCells } from "./spending-stat-cells";
 import { MonthlyTrendChart } from "./monthly-trend-chart";
@@ -12,7 +12,7 @@ import { PaymentMethodSplit } from "./payment-method-split";
 import { PaymentHistoryTimeline } from "./payment-history-timeline";
 
 interface Props {
-  students: StudentSummary[];
+  students: DashboardData["students"];
 }
 
 export function SpendingInsights({ students }: Props) {
@@ -21,11 +21,9 @@ export function SpendingInsights({ students }: Props) {
   const activeStudent = students[activeIndex];
   const color = STUDENT_COLORS[activeIndex] ?? "#6B7280";
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["spending-summary", activeStudent?.id],
-    queryFn: () => studentsApi.spendingSummary(activeStudent!.id),
-    enabled: students.length > 0,
-  });
+  const { data, isLoading, error } = useQuery(
+    studentQueries.spendingSummary(activeStudent?.id),
+  );
 
   if (!students.length) {
     return null;

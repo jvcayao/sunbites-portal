@@ -14,7 +14,9 @@ interface LoginResponse {
 
 export const authApi = {
   login: (payload: LoginPayload) =>
-    apiClient.post<LoginResponse>("/portal/auth/login", payload),
+    apiClient.post<LoginResponse>("/portal/auth/login", payload, {
+      skipAuthRedirect: true,
+    }),
 
   logout: () => apiClient.post<void>("/portal/auth/logout"),
 };

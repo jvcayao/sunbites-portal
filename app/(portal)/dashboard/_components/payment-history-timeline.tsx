@@ -3,8 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { studentsApi } from "@/lib/api/portal";
-import type { StudentSummary } from "@/types/portal";
+import { studentQueries } from "@/lib/queries/students";
+import type { DashboardData } from "@/types/portal";
 
 const MONTH_LABELS: Record<string, string> = {
   june: "Jun",
@@ -30,15 +30,14 @@ function isCurrentSchoolMonth(schoolMonth: string, year: number): boolean {
 }
 
 interface Props {
-  student: StudentSummary;
+  student: DashboardData["students"][number];
   color: string;
 }
 
 export function PaymentHistoryTimeline({ student, color }: Props) {
-  const { data, isLoading } = useQuery({
-    queryKey: ["payment-history", student.id],
-    queryFn: () => studentsApi.paymentHistory(student.id),
-  });
+  const { data, isLoading } = useQuery(
+    studentQueries.paymentHistory(student.id),
+  );
 
   if (isLoading) {
     return (

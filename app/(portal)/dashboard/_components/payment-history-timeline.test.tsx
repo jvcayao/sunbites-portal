@@ -3,6 +3,7 @@ import { server } from "@/__tests__/mocks/server";
 import { http, HttpResponse } from "msw";
 import { PaymentHistoryTimeline } from "./payment-history-timeline";
 import type { StudentSummary } from "@/types/portal";
+import type { PaymentHistoryEntry } from "@/types/notification";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -46,7 +47,7 @@ describe("PaymentHistoryTimeline", () => {
               paid_at: null,
             },
           ],
-        }),
+        } satisfies { data: PaymentHistoryEntry[] }),
       ),
     );
     render(<PaymentHistoryTimeline student={student} color="#F97316" />);
@@ -115,7 +116,7 @@ describe("PaymentHistoryTimeline", () => {
               paid_at: "2025-12-01T00:00:00Z",
             },
           ],
-        }),
+        } satisfies { data: PaymentHistoryEntry[] }),
       ),
     );
     render(<PaymentHistoryTimeline student={student} color="#F97316" />);

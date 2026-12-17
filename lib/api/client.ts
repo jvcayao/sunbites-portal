@@ -6,6 +6,12 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL!;
 
 interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined>;
+  /**
+   * A login attempt has no active session to expire, so the global 401-means-
+   * session-expired handling below doesn't apply to it (F-58). Every other
+   * 401 in the app genuinely does mean an expired session.
+   */
+  skipAuthRedirect?: boolean;
 }
 
 async function request<T>(
@@ -34,7 +40,7 @@ async function request<T>(
 
   const response = await fetch(url.toString(), { ...init, headers });
 
-  if (response.status === 401) {
+  if (response.status === 401 && !options.skipAuthRedirect) {
     useAuthStore.getState().logout();
     throw { message: "Session expired. Please log in again." } as ApiError;
   }
