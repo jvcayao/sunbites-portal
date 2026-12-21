@@ -27,7 +27,6 @@ const mockAuthState = {
     phone: null,
     address: null,
     profile_photo_url: null,
-    created_at: "2026-01-01T00:00:00.000000Z",
     has_subscription_student: false,
   },
   login: jest.fn(),

@@ -1,0 +1,132 @@
+"use client";
+
+import { Bell, CheckCheck } from "lucide-react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+
+import { NotificationItem } from "@/components/notification-item";
+import { useDeleteNotification } from "@/hooks/use-delete-notification";
+import { useMarkAllNotificationsRead } from "@/hooks/use-mark-all-notifications-read";
+import { useMarkNotificationRead } from "@/hooks/use-mark-notification-read";
+import { notificationQueries } from "@/lib/queries/notifications";
+import { groupByDate } from "@/lib/relative-time";
+
+import type { ParentNotification } from "@/types/notification";
+
+export function NotificationPanel({
+  onClose,
+  onItemSelect,
+}: {
+  onClose: () => void;
+  onItemSelect: (id: string) => void;
+}) {
+  const { data: listData, isLoading } = useQuery(notificationQueries.list());
+
+  const { data: countData } = useQuery(notificationQueries.unreadCount());
+
+  const unreadCount = countData?.count ?? 0;
+  const notifications = listData?.data ?? [];
+
+  const markReadMutation = useMarkNotificationRead();
+
+  const deleteMutation = useDeleteNotification({ showErrorToast: true });
+
+  const markAllReadMutation = useMarkAllNotificationsRead();
+
+  function handleOpen(n: ParentNotification) {
+    if (n.read_at === null) {
+      markReadMutation.mutate(n.id);
+    }
+    onItemSelect(n.id);
+  }
+
+  const groups = groupByDate(notifications);
+
+  return (
+    <div className="flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b px-4 py-3">
+        <span className="text-sm font-semibold">Notifications</span>
+        {unreadCount > 0 && (
+          <button
+            type="button"
+            aria-label="Mark all as read"
+            onClick={() => markAllReadMutation.mutate()}
+            disabled={markAllReadMutation.isPending}
+            className="flex h-7 w-7 items-center justify-center rounded transition-colors hover:bg-muted"
+          >
+            <CheckCheck className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {/* List */}
+      <div className="max-h-[420px] overflow-y-auto">
+        {isLoading && (
+          <div className="space-y-px">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex items-start gap-3 px-4 py-3">
+                <div className="mt-2 h-1.5 w-1.5 rounded-full bg-muted" />
+                <div className="h-8 w-8 flex-shrink-0 rounded-full bg-muted" />
+                <div className="flex-1 space-y-1.5 pt-0.5">
+                  <div className="h-3 w-3/4 rounded bg-muted" />
+                  <div className="h-3 w-full rounded bg-muted" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!isLoading && notifications.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-10 text-center">
+            <Bell
+              className="mb-2 h-8 w-8 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <p className="text-sm font-medium">You&apos;re all caught up</p>
+            <p className="text-xs text-muted-foreground">
+              No new notifications
+            </p>
+          </div>
+        )}
+
+        {!isLoading &&
+          groups.map((group) => (
+            <div key={group.label}>
+              <p className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                {group.label}
+              </p>
+              {group.items.map((n) => (
+                <NotificationItem
+                  key={n.id}
+                  notification={n}
+                  onMarkRead={(id) => markReadMutation.mutate(id)}
+                  onDelete={(id) => deleteMutation.mutate(id)}
+                  isMarkingRead={
+                    markReadMutation.isPending &&
+                    markReadMutation.variables === n.id
+                  }
+                  isDeleting={
+                    deleteMutation.isPending &&
+                    deleteMutation.variables === n.id
+                  }
+                  onCardClick={() => handleOpen(n)}
+                />
+              ))}
+            </div>
+          ))}
+      </div>
+
+      {/* Footer */}
+      <div className="border-t px-4 py-2.5 text-center">
+        <Link
+          href="/notifications"
+          onClick={onClose}
+          className="text-xs text-primary hover:underline"
+        >
+          View all notifications →
+        </Link>
+      </div>
+    </div>
+  );
+}

@@ -22,6 +22,10 @@ const statusConfig: Record<
     className:
       "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
   },
+  unenrolled: {
+    label: "Unenrolled",
+    className: "bg-muted text-muted-foreground",
+  },
   graduated: {
     label: "Graduated",
     className:
@@ -33,11 +37,16 @@ const statusConfig: Record<
   },
 };
 
+const fallbackStatusConfig = {
+  label: "Unknown",
+  className: "bg-muted text-muted-foreground",
+};
+
 export function EnrollmentStatusBadge({
   status,
   className,
 }: EnrollmentStatusBadgeProps) {
-  const config = statusConfig[status];
+  const config = statusConfig[status] ?? fallbackStatusConfig;
   return (
     <Badge
       variant="outline"

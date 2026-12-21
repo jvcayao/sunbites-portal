@@ -5,12 +5,12 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { studentsApi } from "@/lib/api/portal";
+import { studentQueries } from "@/lib/queries/students";
 import { formatDate, formatPHP } from "@/lib/format";
-import { getDateRange, type DateRangeFilter } from "@/lib/date-range";
 import { FilterPills } from "./filter-pills";
 
 import type { ActivityItem } from "@/types/portal";
+import type { ActivityMethodFilter, TimeFilter } from "@/lib/queries/students";
 
 const METHOD_PILLS = [
   { value: "all", label: "All" },
@@ -57,37 +57,22 @@ function OrderRow({ item }: { item: ActivityItem }) {
 }
 
 export function OrderHistoryTab({ studentId }: OrderHistoryTabProps) {
-  const [methodFilter, setMethodFilter] = useState("all");
-  const [timeFilter, setTimeFilter] = useState("all");
+  const [methodFilter, setMethodFilter] = useState<ActivityMethodFilter>("all");
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>("all");
   const [page, setPage] = useState(1);
   const perPage = 15;
 
-  const methodParam =
-    methodFilter === "all" ? undefined : (methodFilter as "cash" | "wallet");
-  const dateRange =
-    timeFilter === "all"
-      ? undefined
-      : getDateRange(timeFilter as DateRangeFilter);
-
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["student-activity", studentId, methodFilter, timeFilter, page],
-    queryFn: () =>
-      studentsApi.activity(studentId, {
-        page,
-        per_page: perPage,
-        payment_method: methodParam,
-        from: dateRange?.from,
-        to: dateRange?.to,
-      }),
-  });
+  const { data, isLoading, error } = useQuery(
+    studentQueries.activity(studentId, methodFilter, timeFilter, page, perPage),
+  );
 
   function handleMethodChange(value: string) {
-    setMethodFilter(value);
+    setMethodFilter(value as ActivityMethodFilter);
     setPage(1);
   }
 
   function handleTimeChange(value: string) {
-    setTimeFilter(value);
+    setTimeFilter(value as TimeFilter);
     setPage(1);
   }
 
