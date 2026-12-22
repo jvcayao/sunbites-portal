@@ -42,14 +42,17 @@ async function request<T>(
 
   if (response.status === 401 && !options.skipAuthRedirect) {
     useAuthStore.getState().logout();
-    throw { message: "Session expired. Please log in again." } as ApiError;
+    throw {
+      message: "Session expired. Please log in again.",
+      status: 401,
+    } as ApiError;
   }
 
   if (!response.ok) {
     const error = await response
       .json()
       .catch(() => ({ message: "An error occurred." }));
-    throw error as ApiError;
+    throw { ...error, status: response.status } as ApiError;
   }
 
   if (response.status === 204) return undefined as T;

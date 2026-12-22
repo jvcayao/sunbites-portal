@@ -136,6 +136,20 @@ describe("WalletTab — failed load", () => {
     ).toBeInTheDocument();
     expectRenderFixture("failed");
   });
+
+  it("shows the forbidden screen when the wallet request returns 403", async () => {
+    server.use(
+      http.get(`${API}/portal/students/1/wallet`, () =>
+        HttpResponse.json({ message: "Forbidden" }, { status: 403 }),
+      ),
+    );
+
+    render(<WalletTab studentId={1} />);
+
+    expect(
+      await screen.findByText("This page isn't available to you"),
+    ).toBeInTheDocument();
+  });
 });
 
 describe("WalletTab — low balance alert", () => {
