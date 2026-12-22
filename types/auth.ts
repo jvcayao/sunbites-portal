@@ -14,4 +14,6 @@ export interface ApiError {
   message?: string;
   error?: "account_not_activated" | "account_disabled";
   errors?: Record<string, string[]>;
+  /** HTTP status of the response this came from. Optional and additive — see note below. */
+  status?: number;
 }
