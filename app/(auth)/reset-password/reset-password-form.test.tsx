@@ -10,9 +10,12 @@ import { expectRenderFixture } from "@/__tests__/render-fixture";
 import type { ApiError } from "@/types/auth";
 
 let mockSearchParams = new URLSearchParams();
+const mockRouterReplace = jest.fn();
 
 jest.mock("next/navigation", () => ({
   useSearchParams: () => mockSearchParams,
+  usePathname: () => "/reset-password",
+  useRouter: () => ({ replace: mockRouterReplace }),
 }));
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
