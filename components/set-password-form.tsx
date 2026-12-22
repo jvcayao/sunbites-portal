@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
 
@@ -30,9 +30,20 @@ export interface SetPasswordFormCopy {
 }
 
 export function SetPasswordForm({ copy }: { copy: SetPasswordFormCopy }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const email = searchParams.get("email");
+
+  // Strip the one-time token/email out of the visible URL once captured into state,
+  // so they don't linger in browser history or get exposed to later URL inspection.
+  useEffect(() => {
+    if (token || email) {
+      router.replace(pathname);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [values, setValues] = useState<Partial<FormData>>({
     password: "",
