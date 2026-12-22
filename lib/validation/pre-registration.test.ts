@@ -201,103 +201,13 @@ describe("preRegistrationSchema", () => {
     ]);
   });
 
-  describe("subscription fields (superRefine)", () => {
-    it("requires no subscription fields at all for non_subscription, even when every one is undefined", () => {
-      const result = preRegistrationSchema.safeParse({
-        ...baseData,
-        enrollment_type: "non_subscription",
-        subscription_start_month: undefined,
-        subscription_start_year: undefined,
-        subscription_end_month: undefined,
-        subscription_end_year: undefined,
-      });
-
-      expect(result.success).toBe(true);
+  it("accepts a subscription enrollment with no subscription period fields — staff sets the period after approval", () => {
+    const result = preRegistrationSchema.safeParse({
+      ...baseData,
+      enrollment_type: "subscription",
     });
 
-    it("raises 4 separate issues, one per field, when enrollment_type is subscription and all 4 are missing", () => {
-      const issues = issuesOf(
-        preRegistrationSchema.safeParse({
-          ...baseData,
-          enrollment_type: "subscription",
-        }),
-      );
-
-      expect(issues).toEqual([
-        {
-          path: ["subscription_start_month"],
-          message: "Start month is required for subscription",
-        },
-        {
-          path: ["subscription_start_year"],
-          message: "Start year is required for subscription",
-        },
-        {
-          path: ["subscription_end_month"],
-          message: "End month is required for subscription",
-        },
-        {
-          path: ["subscription_end_year"],
-          message: "End year is required for subscription",
-        },
-      ]);
-    });
-
-    it("raises only the 2 missing issues when start month and year are present but end month and year are not", () => {
-      const issues = issuesOf(
-        preRegistrationSchema.safeParse({
-          ...baseData,
-          enrollment_type: "subscription",
-          subscription_start_month: "june",
-          subscription_start_year: 2026,
-        }),
-      );
-
-      expect(issues).toEqual([
-        {
-          path: ["subscription_end_month"],
-          message: "End month is required for subscription",
-        },
-        {
-          path: ["subscription_end_year"],
-          message: "End year is required for subscription",
-        },
-      ]);
-    });
-
-    it("passes when enrollment_type is subscription and all 4 subscription fields are present", () => {
-      const result = preRegistrationSchema.safeParse({
-        ...baseData,
-        enrollment_type: "subscription",
-        subscription_start_month: "june",
-        subscription_start_year: 2026,
-        subscription_end_month: "march",
-        subscription_end_year: 2027,
-      });
-
-      expect(result.success).toBe(true);
-    });
-
-    it("rejects a subscription month outside the school-month enum", () => {
-      expect(
-        issuesOf(
-          preRegistrationSchema.safeParse({
-            ...baseData,
-            enrollment_type: "subscription",
-            subscription_start_month: "notamonth",
-            subscription_start_year: 2026,
-            subscription_end_month: "march",
-            subscription_end_year: 2027,
-          }),
-        ),
-      ).toEqual([
-        {
-          path: ["subscription_start_month"],
-          message:
-            'Invalid option: expected one of "june"|"july"|"august"|"september"|"october"|"november"|"december"|"january"|"february"|"march"',
-        },
-      ]);
-    });
+    expect(result.success).toBe(true);
   });
 });
 

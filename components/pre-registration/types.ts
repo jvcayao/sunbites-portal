@@ -18,10 +18,6 @@ export type FormValues = {
   enrollment_type: "subscription" | "non_subscription";
   allergies: string;
   notes: string;
-  subscription_start_month: string;
-  subscription_start_year: number | null;
-  subscription_end_month: string;
-  subscription_end_year: number | null;
   signatory_name: string;
   permissions_checked: boolean;
   contacts: ContactField[];

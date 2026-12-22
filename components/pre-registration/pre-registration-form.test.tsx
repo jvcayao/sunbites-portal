@@ -161,7 +161,8 @@ describe("PreRegistrationForm — branches fetch", () => {
 });
 
 describe("PreRegistrationForm — enrollment type toggle", () => {
-  it("defaults to Non-Subscription with the subscription period section hidden", async () => {
+  it("never shows any subscription period UI, for either enrollment type", async () => {
+    const user = userEvent.setup();
     render(<PreRegistrationForm />);
     await screen.findByRole("button", { name: "Main Branch" });
 
@@ -170,24 +171,10 @@ describe("PreRegistrationForm — enrollment type toggle", () => {
     ).toContain("border-primary");
     expect(screen.queryByText("Subscription Period")).not.toBeInTheDocument();
     expectRenderFixture("enrollment-type-non-subscription");
-  });
-
-  it("shows the 4 subscription date pickers when Subscription is selected, and hides them again when switched back", async () => {
-    const user = userEvent.setup();
-    render(<PreRegistrationForm />);
-    await screen.findByRole("button", { name: "Main Branch" });
 
     await user.click(screen.getByRole("button", { name: /^Subscription / }));
-
-    expect(screen.getByText("Subscription Period")).toBeInTheDocument();
-    expect(screen.getByLabelText("Start Month*")).toBeInTheDocument();
-    expect(screen.getByLabelText("Start Year*")).toBeInTheDocument();
-    expect(screen.getByLabelText("End Month*")).toBeInTheDocument();
-    expect(screen.getByLabelText("End Year*")).toBeInTheDocument();
-    expectRenderFixture("enrollment-type-subscription");
-
-    await user.click(screen.getByRole("button", { name: /Non-Subscription/ }));
     expect(screen.queryByText("Subscription Period")).not.toBeInTheDocument();
+    expectRenderFixture("enrollment-type-subscription");
   });
 });
 
@@ -457,11 +444,8 @@ describe("PreRegistrationForm — submit gate ordering", () => {
     expectRenderFixture("gate-permissions-unchecked");
   });
 
-  it("subscription enrollment with the date pickers left at their default empty option shows the friendly 'required' messages for all 4 fields, never Zod's raw enum message (F-36)", async () => {
-    // The month <select>s default to value="". handleSubmit now normalizes that empty
-    // string to undefined (matching the year fields' `?? undefined`), so
-    // z.enum(SCHOOL_MONTHS).optional() accepts it and the object's .superRefine runs,
-    // adding all 4 friendly "is required for subscription" messages.
+  it("subscription enrollment submits successfully with no subscription period fields — staff sets the period after approval", async () => {
+    const captured = mockSubmitSuccess();
     const user = userEvent.setup();
     render(<PreRegistrationForm />);
 
@@ -479,54 +463,12 @@ describe("PreRegistrationForm — submit gate ordering", () => {
     );
 
     expect(
-      await screen.findByText("Start month is required for subscription"),
+      await screen.findByText("Pre-Registration Received!"),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Start year is required for subscription"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("End month is required for subscription"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("End year is required for subscription"),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText(/Invalid option: expected one of/),
-    ).not.toBeInTheDocument();
-    expectRenderFixture("gate-subscription-empty-dates");
-  });
-
-  it("raises the friendly 'year is required' messages once a month is actually picked (any non-empty value), leaving the untouched year fields with no message at all because superRefine's issue for an unset value only renders under its own select, and this form has no FieldError wired to show it there either", async () => {
-    // With a month selected, subscription_start_month/_end_month parse successfully,
-    // so the base shape no longer fails and .superRefine does run. The 2 years are
-    // still null -> undefined in schemaData, so superRefine adds its 2 custom issues.
-    const user = userEvent.setup();
-    render(<PreRegistrationForm />);
-
-    await selectBranch(user);
-    await user.click(screen.getByRole("button", { name: /^Subscription / }));
-    await user.selectOptions(screen.getByLabelText("Start Month*"), "june");
-    await user.selectOptions(screen.getByLabelText("End Month*"), "march");
-    await fillRequiredStudentFields(user);
-    await fillFirstContact(user);
-    await user.type(
-      screen.getByLabelText(/Parent\/Guardian Signature/),
-      "Maria Santos",
-    );
-    await user.click(screen.getByRole("checkbox"));
-    await user.click(
-      screen.getByRole("button", { name: "Submit Pre-Registration" }),
-    );
-
-    expect(
-      await screen.findByText("Start year is required for subscription"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("End year is required for subscription"),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText(/Invalid option: expected one of/),
-    ).not.toBeInTheDocument();
+    expect(captured.body).not.toHaveProperty("subscription_start_month");
+    expect(captured.body).not.toHaveProperty("subscription_start_year");
+    expect(captured.body).not.toHaveProperty("subscription_end_month");
+    expect(captured.body).not.toHaveProperty("subscription_end_year");
   });
 
   it("clears a previous field error once the field is corrected and resubmitted successfully", async () => {
