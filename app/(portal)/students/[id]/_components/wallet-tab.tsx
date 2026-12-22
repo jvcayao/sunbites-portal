@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { ApiErrorScreen } from "@/components/api-error-screen";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -217,9 +218,10 @@ export function WalletTab({ studentId }: WalletTabProps) {
           <Skeleton className="h-10 w-full" />
         </div>
       ) : error ? (
-        <p className="text-sm text-destructive">
-          Failed to load transactions. Please try again.
-        </p>
+        <ApiErrorScreen
+          error={error}
+          fallbackMessage="Failed to load transactions. Please try again."
+        />
       ) : !data?.data.length ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center">
           <p className="text-sm text-muted-foreground">
