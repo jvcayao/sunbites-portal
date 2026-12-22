@@ -23,10 +23,6 @@ export interface PreRegistrationPayload {
   enrollment_type: "subscription" | "non_subscription";
   allergies?: string;
   notes?: string;
-  subscription_start_month?: string;
-  subscription_start_year?: number;
-  subscription_end_month?: string;
-  subscription_end_year?: number;
   signatory_name: string;
   acknowledged_at: string;
   recaptcha_token: string;

@@ -14,7 +14,6 @@ import {
 import { BranchSection } from "./branch-section";
 import { EnrollmentTypeSection } from "./enrollment-type-section";
 import { StudentInfoSection } from "./student-info-section";
-import { SubscriptionPeriodSection } from "./subscription-period-section";
 import { ContactsSection } from "./contacts-section";
 import { PermissionsSection } from "./permissions-section";
 
@@ -42,10 +41,6 @@ const INITIAL_VALUES: FormValues = {
   enrollment_type: "non_subscription",
   allergies: "",
   notes: "",
-  subscription_start_month: "",
-  subscription_start_year: null,
-  subscription_end_month: "",
-  subscription_end_year: null,
   signatory_name: "",
   permissions_checked: false,
   contacts: [{ ...DEFAULT_CONTACT, is_primary: true }],
@@ -146,17 +141,6 @@ export function PreRegistrationForm() {
         is_primary: c.is_primary,
       })),
     };
-
-    if (values.enrollment_type === "subscription") {
-      schemaData.subscription_start_month = (values.subscription_start_month ||
-        undefined) as typeof schemaData.subscription_start_month;
-      schemaData.subscription_start_year =
-        values.subscription_start_year ?? undefined;
-      schemaData.subscription_end_month = (values.subscription_end_month ||
-        undefined) as typeof schemaData.subscription_end_month;
-      schemaData.subscription_end_year =
-        values.subscription_end_year ?? undefined;
-    }
 
     const result = preRegistrationSchema.safeParse(schemaData);
     if (!result.success) {
@@ -301,20 +285,7 @@ export function PreRegistrationForm() {
         fieldErrors={fieldErrors}
       />
 
-      {/* Section 4: Subscription Period (conditional) */}
-      <SubscriptionPeriodSection
-        values={{
-          enrollment_type: values.enrollment_type,
-          subscription_start_month: values.subscription_start_month,
-          subscription_start_year: values.subscription_start_year,
-          subscription_end_month: values.subscription_end_month,
-          subscription_end_year: values.subscription_end_year,
-        }}
-        setField={setField}
-        fieldErrors={fieldErrors}
-      />
-
-      {/* Section 5: Parent/Guardian Contacts */}
+      {/* Section 4: Parent/Guardian Contacts */}
       <ContactsSection
         values={{ contacts: values.contacts }}
         fieldErrors={fieldErrors}
@@ -323,7 +294,7 @@ export function PreRegistrationForm() {
         removeContact={removeContact}
       />
 
-      {/* Section 6: Permissions & Acknowledgement */}
+      {/* Section 5: Permissions & Acknowledgement */}
       <PermissionsSection
         values={{
           permissions_checked: values.permissions_checked,
